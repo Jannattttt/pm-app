@@ -57,7 +57,7 @@ describe('ProjectsPage', () => {
     expect(router.state.location.pathname).toMatch(/^\/projects\/.+/)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Data Pipeline' })).toBeVisible()
-    expect(await screen.findByRole('row', { name: /Alex Rivera/ })).toBeVisible()
+    expect(await screen.findByRole('row', { name: /Alex Rivera/ })).toHaveTextContent('Project Lead')
     const [created] = (await projectService.getProjects('ws-platform')).slice(-1)
     expect(created).toMatchObject({ key: 'DATA', color: 'purple', memberCount: 1 })
   })
@@ -87,8 +87,8 @@ describe('ProjectsPage', () => {
 
     await user.click(screen.getAllByRole('link', { name: 'Web Client' })[0])
     await findHeading('Web Client')
-    expect(await screen.findByRole('row', { name: /Taylor Kim/ })).toBeVisible()
-    for (const name of [/Edit/, /Delete/, /Add member/, /Remove/]) {
+    expect(await screen.findByRole('row', { name: /Taylor Kim/ })).toHaveTextContent('Designer')
+    for (const name of [/Edit/, /Delete/, /Add member/, /Change project role/, /Remove/]) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
     }
   })
@@ -127,13 +127,43 @@ describe('ProjectPage', () => {
     expect(within(person).queryByRole('option', { name: /Alex/ })).not.toBeInTheDocument()
     await user.selectOptions(person, 'user-member')
     await clickButton(user, 'Add to project')
-    expect(await screen.findByRole('row', { name: /Taylor Kim/ })).toBeVisible()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a role')
+    await user.selectOptions(screen.getByLabelText('Project Role'), 'QA Engineer')
+    await clickButton(user, 'Add to project')
+    expect(await screen.findByRole('row', { name: /Taylor Kim/ })).toHaveTextContent('QA Engineer')
 
     await clickButton(user, 'Remove Sam Lee')
     await clickButton(user, 'Remove')
     await waitFor(() =>
       expect(screen.queryByRole('row', { name: /Sam Lee/ })).not.toBeInTheDocument(),
     )
+  })
+})
+
+describe('project roles', () => {
+  it('lets a project manager change a role in one project only', async () => {
+    const { user } = await renderRoute('/projects/web-client', 'user-manager')
+    await clickButton(user, 'Change project role for Taylor Kim')
+    expect(screen.getByRole('button', { name: 'Save role' })).toBeDisabled()
+    await user.selectOptions(screen.getByLabelText('Project Role'), 'Project Lead')
+    await clickButton(user, 'Save role')
+
+    await waitFor(() =>
+      expect(screen.getByRole('row', { name: /Taylor Kim/ })).toHaveTextContent('Project Lead'),
+    )
+    const elsewhere = await projectService.getMembers('api-gateway')
+    expect(elsewhere.find(({ userId }) => userId === 'user-member')?.role).toBe('developer')
+  })
+
+  it('keeps projects saved before roles existed', async () => {
+    const saved = { id: 'old', workspaceId: 'ws-platform', key: 'OLD', name: 'Old', color: 'sky' }
+    localStorage.setItem(
+      'pm-app-mock-projects',
+      JSON.stringify([{ ...saved, description: '', memberIds: ['user-demo'] }]),
+    )
+    await expect(projectService.getMembers('old')).resolves.toMatchObject([
+      { userId: 'user-demo', role: 'developer' },
+    ])
   })
 })
 

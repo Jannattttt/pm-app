@@ -5,9 +5,13 @@ import { QuerySection } from '../../../components/common/QuerySection.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { DataTable } from '../../../components/ui/DataTable.tsx'
 import { useProjectMembers } from '../hooks/useProjects.ts'
+import { PROJECT_ROLE_LABELS } from '../projectRoles.ts'
 import type { Project, ProjectMember } from '../types.ts'
 import { AddProjectMemberDialog } from './AddProjectMemberDialog.tsx'
+import { ChangeProjectRoleDialog } from './ChangeProjectRoleDialog.tsx'
 import { RemoveProjectMemberDialog } from './RemoveProjectMemberDialog.tsx'
+
+type OpenDialog = { type: 'add' } | { type: 'changeRole' | 'remove'; member: ProjectMember }
 
 interface ProjectMembersSectionProps {
   workspaceId: string
@@ -21,8 +25,8 @@ export function ProjectMembersSection({
   canManage,
 }: ProjectMembersSectionProps) {
   const members = useProjectMembers(workspaceId, project.id)
-  const [isAdding, setIsAdding] = useState(false)
-  const [memberToRemove, setMemberToRemove] = useState<ProjectMember | null>(null)
+  const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null)
+  const dialogProps = { workspaceId, project, onClose: () => setOpenDialog(null) }
 
   return (
     <>
@@ -36,7 +40,7 @@ export function ProjectMembersSection({
               variant="outline"
               size="toolbar"
               disabled={!members.data}
-              onClick={() => setIsAdding(true)}
+              onClick={() => setOpenDialog({ type: 'add' })}
             >
               <UserPlus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Add member
@@ -47,23 +51,39 @@ export function ProjectMembersSection({
         {(people) => (
           <DataTable
             label="Project members"
-            columns={['Name', ...(canManage ? [<span className="sr-only">Actions</span>] : [])]}
+            columns={[
+              'Name',
+              'Project role',
+              ...(canManage ? [<span className="sr-only">Actions</span>] : []),
+            ]}
           >
             {people.map((person) => (
               <tr key={person.userId} className="hover:bg-slate-50">
                 <td className="px-4 py-2">
                   <PersonSummary person={person} />
                 </td>
+                <td className="px-4 py-2 whitespace-nowrap">{PROJECT_ROLE_LABELS[person.role]}</td>
                 {canManage && (
-                  <td className="px-4 py-2 text-right">
-                    <Button
-                      variant="outline"
-                      size="toolbar"
-                      aria-label={`Remove ${person.fullName}`}
-                      onClick={() => setMemberToRemove(person)}
-                    >
-                      Remove
-                    </Button>
+                  <td className="px-4 py-2">
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="outline"
+                        size="toolbar"
+                        aria-label={`Change project role for ${person.fullName}`}
+                        className="whitespace-nowrap"
+                        onClick={() => setOpenDialog({ type: 'changeRole', member: person })}
+                      >
+                        Change role
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="toolbar"
+                        aria-label={`Remove ${person.fullName}`}
+                        onClick={() => setOpenDialog({ type: 'remove', member: person })}
+                      >
+                        Remove
+                      </Button>
+                    </div>
                   </td>
                 )}
               </tr>
@@ -71,21 +91,14 @@ export function ProjectMembersSection({
           </DataTable>
         )}
       </QuerySection>
-      {canManage && isAdding && members.data && (
-        <AddProjectMemberDialog
-          workspaceId={workspaceId}
-          project={project}
-          currentMembers={members.data}
-          onClose={() => setIsAdding(false)}
-        />
+      {canManage && openDialog?.type === 'add' && members.data && (
+        <AddProjectMemberDialog {...dialogProps} currentMembers={members.data} />
       )}
-      {canManage && memberToRemove && (
-        <RemoveProjectMemberDialog
-          workspaceId={workspaceId}
-          project={project}
-          member={memberToRemove}
-          onClose={() => setMemberToRemove(null)}
-        />
+      {canManage && openDialog?.type === 'changeRole' && (
+        <ChangeProjectRoleDialog {...dialogProps} member={openDialog.member} />
+      )}
+      {canManage && openDialog?.type === 'remove' && (
+        <RemoveProjectMemberDialog {...dialogProps} member={openDialog.member} />
       )}
     </>
   )

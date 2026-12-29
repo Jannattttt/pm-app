@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { projectService } from '../services/projectService.ts'
-import type { CreateProjectRequest, Project, ProjectDetails } from '../types.ts'
+import type {
+  CreateProjectRequest,
+  Project,
+  ProjectAssignment,
+  ProjectDetails,
+} from '../types.ts'
 
 const projectsKey = (workspaceId: string) => ['projects', workspaceId]
 
@@ -73,7 +78,15 @@ function useRefreshMembers(workspaceId: string, projectId: string) {
 
 export function useAddProjectMember(workspaceId: string, projectId: string) {
   return useMutation({
-    mutationFn: (userId: string) => projectService.addMember(projectId, userId),
+    mutationFn: (assignment: ProjectAssignment) => projectService.addMember(projectId, assignment),
+    onSuccess: useRefreshMembers(workspaceId, projectId),
+  })
+}
+
+export function useChangeProjectRole(workspaceId: string, projectId: string) {
+  return useMutation({
+    mutationFn: (assignment: ProjectAssignment) =>
+      projectService.changeMemberRole(projectId, assignment),
     onSuccess: useRefreshMembers(workspaceId, projectId),
   })
 }

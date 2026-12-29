@@ -1,4 +1,4 @@
-import type { Project } from '../types.ts'
+import type { Project, ProjectAssignment } from '../types.ts'
 
 /**
  * Stand-in for the backend's project tables, kept in localStorage. To start over, remove the
@@ -8,7 +8,7 @@ const STORAGE_KEY = 'pm-app-mock-projects'
 
 export interface ProjectRecord extends Omit<Project, 'memberCount'> {
   workspaceId: string
-  memberIds: string[]
+  members: ProjectAssignment[]
 }
 
 /** Mobile Team has no projects, which shows the empty state. */
@@ -20,7 +20,11 @@ const INITIAL_PROJECTS: ProjectRecord[] = [
     name: 'API Gateway',
     description: 'Routing, authentication and rate limits for every public API.',
     color: 'indigo',
-    memberIds: ['user-demo', 'user-manager', 'user-member'],
+    members: [
+      { userId: 'user-demo', role: 'lead' },
+      { userId: 'user-manager', role: 'qa' },
+      { userId: 'user-member', role: 'developer' },
+    ],
   },
   {
     id: 'billing-service',
@@ -29,7 +33,10 @@ const INITIAL_PROJECTS: ProjectRecord[] = [
     name: 'Billing Service',
     description: 'Subscriptions, invoices and payments.',
     color: 'emerald',
-    memberIds: ['user-demo', 'user-manager'],
+    members: [
+      { userId: 'user-demo', role: 'developer' },
+      { userId: 'user-manager', role: 'lead' },
+    ],
   },
   {
     id: 'web-client',
@@ -38,13 +45,26 @@ const INITIAL_PROJECTS: ProjectRecord[] = [
     name: 'Web Client',
     description: 'The browser app that customers use.',
     color: 'amber',
-    memberIds: ['user-manager', 'user-member'],
+    members: [
+      { userId: 'user-manager', role: 'lead' },
+      { userId: 'user-member', role: 'designer' },
+    ],
   },
 ]
 
+/** Data stored before project roles existed only listed member IDs. */
+type StoredProject = Omit<ProjectRecord, 'members'> & {
+  members?: ProjectAssignment[]
+  memberIds?: string[]
+}
+
 export function readMockProjects(): ProjectRecord[] {
   const stored = localStorage.getItem(STORAGE_KEY)
-  return stored ? (JSON.parse(stored) as ProjectRecord[]) : INITIAL_PROJECTS
+  if (!stored) return INITIAL_PROJECTS
+  return (JSON.parse(stored) as StoredProject[]).map(({ memberIds = [], ...project }) => ({
+    ...project,
+    members: project.members ?? memberIds.map((userId) => ({ userId, role: 'developer' })),
+  }))
 }
 
 export function writeMockProjects(projects: ProjectRecord[]) {

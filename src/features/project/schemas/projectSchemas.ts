@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { PROJECT_COLORS } from '../../../lib/projectColors.ts'
+import { PROJECT_ROLES } from '../projectRoles.ts'
 
 const NAME_MAX_LENGTH = 50
 const DESCRIPTION_MAX_LENGTH = 160
@@ -24,7 +25,10 @@ export const projectSchema = z.object({
 
 export const addMemberSchema = z.object({
   userId: z.string().min(1, 'Choose a person'),
+  // Empty until a role is chosen.
+  role: z.literal(['', ...PROJECT_ROLES]).pipe(z.enum(PROJECT_ROLES, 'Choose a role')),
 })
 
 export type ProjectFormValues = z.infer<typeof projectSchema>
 export type AddMemberFormValues = z.infer<typeof addMemberSchema>
+export type AddMemberFormInput = z.input<typeof addMemberSchema>

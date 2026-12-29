@@ -8,7 +8,7 @@
 
 ## 2. Project Page (`/projects/:projectId`)
 - **Header:** Large colour badge, name, key tag and description. `Edit project` and `Delete` need the `project:manage` permission.
-- **Members:** Table with avatar, name and email. `Add member` and `Remove` need `project:manage`. Only people already in the workspace can be added.
+- **Members:** Table with avatar, name, email and project role. `Add member`, `Change role` and `Remove` need `project:manage`. Only people already in the workspace can be added.
 - Breadcrumbs: `Projects / {project}`.
 - Show skeletons while loading, `Project not found` for projects outside the active workspace, and `Try again` after a failure.
 
@@ -17,7 +17,13 @@
 - **Key:** Required, 2 to 5 letters or numbers starting with a letter, saved in uppercase, unique within the workspace. It starts every issue ID (`WEB-12`), so it cannot be changed later.
 - **Description:** Optional, at most 160 characters.
 - **Colour:** One of the six colours in `src/lib/projectColors.ts`, chosen from swatches with accessible names.
-- Creating a project opens its page and makes the creator its first member. The `Add project` button in the sidebar opens the same dialog.
+- Creating a project opens its page and makes the creator its first member, as Project Lead. The `Add project` button in the sidebar opens the same dialog.
 
-## 4. Confirmation Dialogs
+## 4. Project Roles
+- `Project Lead`, `Developer`, `Designer` and `QA Engineer`, defined in `projectRoles.ts`. Each person has one role per project, and it can differ between projects.
+- They show responsibility only. Access always comes from the workspace role, and the change dialog says so.
+- **Add Member Dialog:** Person and Project Role, both required. No role is preselected, so it is always a deliberate choice.
+- **Change Project Role Dialog:** One field and `Save role`, disabled until a different role is chosen.
+
+## 5. Confirmation Dialogs
 - Confirm before deleting a project or removing a member, using the shared `ConfirmDialog`. Deleting returns to `/projects`.

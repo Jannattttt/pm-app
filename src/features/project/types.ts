@@ -1,4 +1,5 @@
 import type { ProjectColor } from '../../lib/projectColors.ts'
+import type { ProjectRole } from './projectRoles.ts'
 
 /** What people can edit after creating a project. */
 export interface ProjectDetails {
@@ -17,12 +18,17 @@ export interface Project extends ProjectDetails {
 export interface CreateProjectRequest extends ProjectDetails {
   key: string
   workspaceId: string
-  /** Becomes the first member. The backend should take this from the session instead. */
+  /** Becomes the first member, as Project Lead. The backend should take this from the session instead. */
   creatorId: string
 }
 
-export interface ProjectMember {
+/** Gives a person a role in a project. */
+export interface ProjectAssignment {
   userId: string
+  role: ProjectRole
+}
+
+export interface ProjectMember extends ProjectAssignment {
   fullName: string
   email: string
 }

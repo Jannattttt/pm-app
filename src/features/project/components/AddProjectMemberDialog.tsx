@@ -6,8 +6,13 @@ import { FormField } from '../../../components/ui/FormField.tsx'
 import { Select } from '../../../components/ui/Select.tsx'
 import { useMembers } from '../../teams/hooks/useTeam.ts'
 import { useAddProjectMember } from '../hooks/useProjects.ts'
-import { addMemberSchema, type AddMemberFormValues } from '../schemas/projectSchemas.ts'
+import {
+  addMemberSchema,
+  type AddMemberFormInput,
+  type AddMemberFormValues,
+} from '../schemas/projectSchemas.ts'
 import type { Project, ProjectMember } from '../types.ts'
+import { ProjectRoleOptions } from './ProjectRoleOptions.tsx'
 
 interface AddProjectMemberDialogProps {
   workspaceId: string
@@ -31,9 +36,9 @@ export function AddProjectMemberDialog({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<AddMemberFormValues>({
+  } = useForm<AddMemberFormInput, unknown, AddMemberFormValues>({
     resolver: zodResolver(addMemberSchema),
-    defaultValues: { userId: '' },
+    defaultValues: { userId: '', role: '' },
   })
 
   let placeholder = 'Loading people...'
@@ -41,7 +46,6 @@ export function AddProjectMemberDialog({
   if (candidates) {
     placeholder = candidates.length > 0 ? 'Choose a person' : 'Everyone is already in this project'
   }
-  const saveError = addMember.isError ? 'We could not add this person. Please try again.' : undefined
 
   return (
     <Dialog
@@ -52,7 +56,7 @@ export function AddProjectMemberDialog({
       <form
         noValidate
         className="space-y-4 p-6"
-        onSubmit={handleSubmit(({ userId }) => addMember.mutate(userId, { onSuccess: onClose }))}
+        onSubmit={handleSubmit((values) => addMember.mutate(values, { onSuccess: onClose }))}
       >
         <div className="space-y-1">
           <h2 className="text-sm font-semibold text-slate-900">Add member</h2>
@@ -60,7 +64,15 @@ export function AddProjectMemberDialog({
             Add someone from this workspace to {project.name}.
           </p>
         </div>
-        <FormField label="Person" error={errors.userId?.message ?? saveError}>
+        {addMember.isError && (
+          <p
+            role="alert"
+            className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
+          >
+            We could not add this person. Please try again.
+          </p>
+        )}
+        <FormField label="Person" error={errors.userId?.message}>
           {(controlProps) => (
             <Select
               {...controlProps}
@@ -73,6 +85,18 @@ export function AddProjectMemberDialog({
                   {fullName} ({email})
                 </option>
               ))}
+            </Select>
+          )}
+        </FormField>
+        <FormField label="Project Role" error={errors.role?.message}>
+          {(controlProps) => (
+            <Select
+              {...controlProps}
+              {...register('role')}
+              disabled={addMember.isPending || !candidates?.length}
+            >
+              <option value="">Choose a role</option>
+              <ProjectRoleOptions />
             </Select>
           )}
         </FormField>
