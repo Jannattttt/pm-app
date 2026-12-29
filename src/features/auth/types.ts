@@ -38,6 +38,15 @@ export interface AcceptInvitationRequest {
   password: string
 }
 
+export interface UpdateProfileRequest {
+  /** The backend should take this from the session instead. */
+  userId: string
+  fullName: string
+  email: string
+  /** Required when the email changes. */
+  currentPassword?: string
+}
+
 export interface ForgotPasswordRequest {
   email: string
 }

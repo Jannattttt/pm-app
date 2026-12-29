@@ -118,6 +118,20 @@ export function findWorkspace(workspaceId: string) {
   return workspace
 }
 
+/** Updates the person's details in every workspace they belong to. */
+export function updateMemberDetails(
+  userId: string,
+  details: Pick<MemberRecord, 'fullName' | 'email'>,
+) {
+  const data = readMockAccessData()
+  writeMockAccessData({
+    ...data,
+    members: data.members.map((member) =>
+      member.userId === userId ? { ...member, ...details } : member,
+    ),
+  })
+}
+
 export function isActiveInvitation({ expiresAt }: InvitationRecord): boolean {
   return new Date(expiresAt).getTime() > Date.now()
 }

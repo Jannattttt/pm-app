@@ -5,6 +5,7 @@ import { ForgotPasswordPage } from '../../features/auth/pages/ForgotPasswordPage
 import { LoginPage } from '../../features/auth/pages/LoginPage.tsx'
 import { ResetPasswordPage } from '../../features/auth/pages/ResetPasswordPage.tsx'
 import { SignupPage } from '../../features/auth/pages/SignupPage.tsx'
+import { SettingsPage } from '../../features/settings/pages/SettingsPage.tsx'
 import { TeamsPage } from '../../features/teams/pages/TeamsPage.tsx'
 import { WorkspacePage } from '../../features/workspace/pages/WorkspacePage.tsx'
 import { AppShell } from './AppShell.tsx'
@@ -51,7 +52,11 @@ export const routes: RouteObject[] = [
         ),
         handle: { title: 'Workspace' } satisfies AppRouteHandle,
       },
-      placeholderRoute('/settings', 'Settings'),
+      {
+        path: '/settings',
+        element: <SettingsPage />,
+        handle: { title: 'Settings' } satisfies AppRouteHandle,
+      },
       {
         path: '/search',
         element: <SearchPlaceholderPage />,

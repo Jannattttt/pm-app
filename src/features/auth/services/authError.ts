@@ -1,4 +1,6 @@
 const AUTH_ERROR_MESSAGES = {
+  email_unavailable: 'This email already belongs to an account or a pending invitation.',
+  incorrect_password: 'Incorrect password. Please try again.',
   invalid_credentials: 'Incorrect email or password. Please try again.',
   invalid_invitation: 'This invitation is invalid or has expired. Ask your administrator for a new one.',
   invalid_reset_token: 'This reset link is invalid or has expired. Request a new one.',
