@@ -64,6 +64,8 @@ export function useProjectMembers(workspaceId: string, projectId: string) {
   return useQuery({
     queryKey: membersKey(workspaceId, projectId),
     queryFn: () => projectService.getMembers(projectId),
+    // Forms use this before a project is chosen.
+    enabled: projectId !== '',
   })
 }
 

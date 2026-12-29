@@ -224,13 +224,15 @@ describe('menus', () => {
   })
 
   it('signs out', async () => {
-    const { user } = await renderRoute('/dashboard')
+    const { router, user } = await renderRoute('/teams')
 
     await user.click(getButton(/User menu/))
     await user.click(getButton('Sign out'))
 
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeVisible()
-    expect(useSessionStore.getState().session).toBeNull()
+    await waitFor(() => expect(useSessionStore.getState().session).toBeNull())
+    // Whoever signs in next starts on the dashboard, not on this page.
+    expect(router.state.location.state).toBeNull()
   })
 })
 
@@ -258,11 +260,12 @@ describe('search', () => {
 })
 
 describe('create actions', () => {
-  it('New Issue opens the placeholder dialog', async () => {
+  it('Create Workspace opens the placeholder dialog', async () => {
     const { user } = await renderRoute('/dashboard')
 
-    await user.click(getButton('New Issue'))
-    expect(screen.getByRole('dialog', { name: 'Create issue' })).toBeVisible()
+    await user.click(getButton(/Switch workspace/))
+    await user.click(getButton('Create Workspace'))
+    expect(screen.getByRole('dialog', { name: 'Create workspace' })).toBeVisible()
 
     await user.click(getButton('Close'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

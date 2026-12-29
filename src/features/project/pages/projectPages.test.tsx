@@ -21,7 +21,8 @@ async function renderRoute(path: string, userId = 'user-demo') {
       <RouterProvider router={router} />
     </AppProviders>,
   )
-  await screen.findByRole('table')
+  // Project pages also have a table of issues.
+  await screen.findByRole('table', { name: /^Project/ })
   return { router, user: userEvent.setup() }
 }
 
@@ -57,7 +58,7 @@ describe('ProjectsPage', () => {
     expect(router.state.location.pathname).toMatch(/^\/projects\/.+/)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Data Pipeline' })).toBeVisible()
-    expect(await screen.findByRole('row', { name: /Alex Rivera/ })).toHaveTextContent('Project Lead')
+    expect(await screen.findByRole('row', { name: /^Alex Rivera/ })).toHaveTextContent('Project Lead')
     const [created] = (await projectService.getProjects('ws-platform')).slice(-1)
     expect(created).toMatchObject({ key: 'DATA', color: 'purple', memberCount: 1 })
   })
@@ -87,7 +88,7 @@ describe('ProjectsPage', () => {
 
     await user.click(screen.getAllByRole('link', { name: 'Web Client' })[0])
     await findHeading('Web Client')
-    expect(await screen.findByRole('row', { name: /Taylor Kim/ })).toHaveTextContent('Designer')
+    expect(await screen.findByRole('row', { name: /^Taylor Kim/ })).toHaveTextContent('Designer')
     for (const name of [/Edit/, /Delete/, /Add member/, /Change project role/, /Remove/]) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
     }
@@ -130,12 +131,12 @@ describe('ProjectPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose a role')
     await user.selectOptions(screen.getByLabelText('Project Role'), 'QA Engineer')
     await clickButton(user, 'Add to project')
-    expect(await screen.findByRole('row', { name: /Taylor Kim/ })).toHaveTextContent('QA Engineer')
+    expect(await screen.findByRole('row', { name: /^Taylor Kim/ })).toHaveTextContent('QA Engineer')
 
     await clickButton(user, 'Remove Sam Lee')
     await clickButton(user, 'Remove')
     await waitFor(() =>
-      expect(screen.queryByRole('row', { name: /Sam Lee/ })).not.toBeInTheDocument(),
+      expect(screen.queryByRole('row', { name: /^Sam Lee/ })).not.toBeInTheDocument(),
     )
   })
 })
@@ -149,7 +150,7 @@ describe('project roles', () => {
     await clickButton(user, 'Save role')
 
     await waitFor(() =>
-      expect(screen.getByRole('row', { name: /Taylor Kim/ })).toHaveTextContent('Project Lead'),
+      expect(screen.getByRole('row', { name: /^Taylor Kim/ })).toHaveTextContent('Project Lead'),
     )
     const elsewhere = await projectService.getMembers('api-gateway')
     expect(elsewhere.find(({ userId }) => userId === 'user-member')?.role).toBe('developer')

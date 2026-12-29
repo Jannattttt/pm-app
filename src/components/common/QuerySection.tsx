@@ -4,16 +4,25 @@ import { Button } from '../ui/Button.tsx'
 
 interface QuerySectionProps<T> {
   title: string
-  query: UseQueryResult<T[]>
+  query: Pick<UseQueryResult<T[]>, 'data' | 'isError' | 'refetch'>
   emptyMessage: string
   /** Optional control shown beside the heading. */
   action?: ReactNode
+  /** Optional controls between the heading and the list. */
+  filters?: ReactNode
   /** Renders the loaded items. */
   children: (items: T[]) => ReactNode
 }
 
 /** Titled list with loading, error and empty states. */
-export function QuerySection<T>({ title, query, emptyMessage, action, children }: QuerySectionProps<T>) {
+export function QuerySection<T>({
+  title,
+  query,
+  emptyMessage,
+  action,
+  filters,
+  children,
+}: QuerySectionProps<T>) {
   const { data, isError, refetch } = query
 
   let content: ReactNode
@@ -48,6 +57,7 @@ export function QuerySection<T>({ title, query, emptyMessage, action, children }
         </h2>
         {action}
       </div>
+      {filters}
       {content}
     </section>
   )

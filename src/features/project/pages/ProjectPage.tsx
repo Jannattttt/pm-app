@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { ProjectBadge } from '../../../components/common/ProjectBadge.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { useAccess } from '../../access/hooks/useAccess.ts'
+import { IssuesSection } from '../../issue/components/IssuesSection.tsx'
 import { DeleteProjectDialog } from '../components/DeleteProjectDialog.tsx'
 import { EditProjectDialog } from '../components/EditProjectDialog.tsx'
 import { ProjectMembersSection } from '../components/ProjectMembersSection.tsx'
@@ -108,6 +109,11 @@ function ProjectContent({ workspaceId, project }: { workspaceId: string; project
           </div>
         )}
       </header>
+      <IssuesSection
+        workspaceId={workspaceId}
+        projectId={project.id}
+        emptyMessage="No issues in this project yet."
+      />
       <ProjectMembersSection workspaceId={workspaceId} project={project} canManage={canManage} />
       {canManage && openDialog === 'edit' && <EditProjectDialog {...dialogProps} />}
       {canManage && openDialog === 'delete' && <DeleteProjectDialog {...dialogProps} />}

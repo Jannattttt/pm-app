@@ -35,7 +35,7 @@
   - **`WORKSPACE`:**
     - `Dashboard` (`/dashboard` — icon: `LayoutDashboard`)
     - `Project` (`/projects` — icon: `FolderKanban`, active only on the exact path because each project has its own link)
-    - `My Issues` (`/my-issues` — icon: `CheckCircle2`, optional right-aligned muted count)
+    - `My Issues` (`/my-issues` — icon: `CheckCircle2`, right-aligned muted count of open issues)
     - `All Issues` (`/issues` — icon: `Layers`)
     - `Backlog` (`/backlog` — icon: `ListTodo`)
     - `Teams` (`/teams` — icon: `Users`)
@@ -69,7 +69,7 @@
   - Submitting navigates to `/search?q=...`. Blank searches are ignored.
   - Below `md`: Collapses to a `Search` icon button in the right cluster. Opening it moves focus to the field, which replaces the bar's other controls until it is submitted or closed (`X` button or `Escape`). Focus then returns to the icon button.
 - **Right Cluster (`flex items-center justify-end gap-2 sm:gap-4 shrink-0 xl:flex-1`):**
-  - **Global Quick-Create Button:** Compact `#1D63ED` button (`h-8 px-2.5 rounded-md bg-[#1D63ED] hover:bg-[#1752C9] text-white text-xs font-medium flex items-center gap-1.5`) with Lucide `Plus` (`w-3.5 h-3.5`) + label `New Issue` (hidden on `< sm`, icon-only square `w-8 h-8` on mobile). Triggers global Create Issue modal from anywhere in the app.
+  - **Global Quick-Create Button:** Compact `#1D63ED` button (`h-8 px-2.5 rounded-md bg-[#1D63ED] hover:bg-[#1752C9] text-white text-xs font-medium flex items-center gap-1.5`) with Lucide `Plus` (`w-3.5 h-3.5`) + label `New Issue` (hidden on `< sm`, icon-only square `w-8 h-8` on mobile). Triggers global Create Issue modal from anywhere in the app, with the project already chosen on a project page.
   - **Notifications Button:** `relative w-9 h-9 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100` (`Bell` icon `w-5 h-5`) with optional `w-2 h-2 rounded-full bg-[#1D63ED] ring-2 ring-white` unread indicator dot. Opens compact notifications popover.
   - The user profile menu is in the sidebar, not here.
 

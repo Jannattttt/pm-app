@@ -54,7 +54,7 @@
 - **Charts:** Use Recharts exclusively. Wrap charts in `<ResponsiveContainer width="100%" height={240}>`. Primary series: `#1D63ED`; secondary series: `#94a3b8` or `#0EA5E9`. Use horizontal dashed gridlines (`stroke="#e2e8f0" strokeDasharray="3 3"`), `axisLine={false}` and 12px `#64748b` tick labels. Tooltips should use clean white cards with subtle borders and shadows.
 - **Buttons:** Toolbar: `h-8`; Forms: `h-9`. Use `px-3 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors`. Disabled: `disabled:opacity-50 disabled:pointer-events-none`. 
 - **Destructive CTA:** `bg-rose-600 hover:bg-rose-700 text-white`
-- **Inputs/Selects:** Use the shared `Input` and `Select` components. `h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D63ED] focus:outline-none focus:ring-2 focus:ring-[#1D63ED]/20`.
+- **Inputs/Selects:** Use the shared `Input`, `Select` and `Textarea` components. `h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D63ED] focus:outline-none focus:ring-2 focus:ring-[#1D63ED]/20`.
 - **Cards:** `rounded-xl border border-slate-200 bg-white shadow-sm`. Use consistent padding and minimal shadows.
 
 ## 6. Tables & Data Presentation

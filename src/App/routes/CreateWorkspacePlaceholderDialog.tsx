@@ -1,16 +1,15 @@
 import { Button } from '../../components/ui/Button.tsx'
 import { Dialog } from '../../components/ui/Dialog.tsx'
 
-export type CreatableItem = 'issue' | 'workspace'
-
-interface CreatePlaceholderDialogProps {
-  item: CreatableItem
+interface CreateWorkspacePlaceholderDialogProps {
   onClose: () => void
 }
 
-/** Temporary stand-in for the create forms. Replace with each feature's real modal. */
-export function CreatePlaceholderDialog({ item, onClose }: CreatePlaceholderDialogProps) {
-  const title = `Create ${item}`
+/** Temporary stand-in for the form that creates a workspace. Replace it with the real one. */
+export function CreateWorkspacePlaceholderDialog({
+  onClose,
+}: CreateWorkspacePlaceholderDialogProps) {
+  const title = 'Create workspace'
 
   return (
     <Dialog

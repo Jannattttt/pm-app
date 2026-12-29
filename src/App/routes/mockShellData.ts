@@ -14,5 +14,3 @@ export const MOCK_NOTIFICATIONS: NotificationItem[] = [
     isRead: true,
   },
 ]
-
-export const MOCK_MY_ISSUES_COUNT = 4

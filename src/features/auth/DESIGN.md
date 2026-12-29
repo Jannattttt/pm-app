@@ -39,6 +39,7 @@
    - **Password:** `<label>` + right-aligned `Forgot password?` link (`text-xs font-medium text-[#1D63ED] hover:underline`) + `<input type="password">` with trailing Lucide `Eye` / `EyeOff` visibility toggle button (`w-4 h-4 text-slate-400`).
 5. **Primary Submit CTA:** Full-width `h-9 bg-[#1D63ED] hover:bg-[#1752C9] active:bg-[#1241A1] text-white text-xs font-medium rounded-md` (`Sign in`).
 6. **Footer Note:** `Need an account? Ask your administrator for an invitation.` (`text-xs text-slate-600`). No signup link, because accounts are invitation-only. GitHub and Google sign in to existing accounts only.
+7. **After Signing In:** Open the page the person first asked for while signed out, such as a shared issue link, otherwise the dashboard. After `Sign out`, always start on the dashboard.
 
 ### B. Sign Up Page (`/signup?token=...`)
 - **Without an invitation token:** Show only the title `You need an invitation`, a short explanation and the `Back to sign in` link.

@@ -5,6 +5,9 @@ import { ForgotPasswordPage } from '../../features/auth/pages/ForgotPasswordPage
 import { LoginPage } from '../../features/auth/pages/LoginPage.tsx'
 import { ResetPasswordPage } from '../../features/auth/pages/ResetPasswordPage.tsx'
 import { SignupPage } from '../../features/auth/pages/SignupPage.tsx'
+import { AllIssuesPage } from '../../features/issue/pages/AllIssuesPage.tsx'
+import { BacklogPage } from '../../features/issue/pages/BacklogPage.tsx'
+import { MyIssuesPage } from '../../features/issue/pages/MyIssuesPage.tsx'
 import { ProjectPage } from '../../features/project/pages/ProjectPage.tsx'
 import { ProjectsPage } from '../../features/project/pages/ProjectsPage.tsx'
 import { SettingsPage } from '../../features/settings/pages/SettingsPage.tsx'
@@ -39,9 +42,21 @@ export const routes: RouteObject[] = [
         element: <ProjectsPage />,
         handle: { title: 'Projects' } satisfies AppRouteHandle,
       },
-      placeholderRoute('/my-issues', 'My Issues'),
-      placeholderRoute('/issues', 'All Issues'),
-      placeholderRoute('/backlog', 'Backlog'),
+      {
+        path: '/my-issues',
+        element: <MyIssuesPage />,
+        handle: { title: 'My Issues' } satisfies AppRouteHandle,
+      },
+      {
+        path: '/issues',
+        element: <AllIssuesPage />,
+        handle: { title: 'All Issues' } satisfies AppRouteHandle,
+      },
+      {
+        path: '/backlog',
+        element: <BacklogPage />,
+        handle: { title: 'Backlog' } satisfies AppRouteHandle,
+      },
       {
         path: '/teams',
         element: <TeamsPage />,

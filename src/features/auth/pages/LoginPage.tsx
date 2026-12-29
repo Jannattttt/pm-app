@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { Button } from '../../../components/ui/Button.tsx'
 import { FormField } from '../../../components/ui/FormField.tsx'
 import { Input } from '../../../components/ui/Input.tsx'
@@ -16,6 +16,8 @@ import type { OAuthProvider } from '../types.ts'
 
 export function LoginPage() {
   const navigate = useNavigate()
+  // Set when someone opened an app page while signed out, such as a shared issue link.
+  const { returnTo } = (useLocation().state ?? {}) as { returnTo?: string }
   const login = useLogin()
   const oauthLogin = useOAuthLogin()
   const {
@@ -34,7 +36,7 @@ export function LoginPage() {
     oauthLogin.reset()
   }
 
-  const goToApp = () => navigate('/', { replace: true })
+  const goToApp = () => navigate(returnTo ?? '/', { replace: true })
 
   const handleLogin = (values: LoginFormValues) => {
     clearErrors()

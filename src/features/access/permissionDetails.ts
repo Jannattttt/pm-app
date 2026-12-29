@@ -24,10 +24,10 @@ export const PERMISSION_DETAILS: Record<Permission, { label: string; description
   },
   'project:manage': {
     label: 'Manage projects',
-    description: 'Edit and delete projects, and choose who is in them',
+    description: 'Edit and delete projects, choose who is in them, and delete issues',
   },
   'issue:create': {
-    label: 'Create issues',
-    description: 'Add issues to projects',
+    label: 'Create and edit issues',
+    description: 'Add issues to projects and change any issue',
   },
 }

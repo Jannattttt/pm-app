@@ -7,13 +7,17 @@ import { AccessProvider } from '../../features/access/components/AccessProvider.
 import { useAccess } from '../../features/access/hooks/useAccess.ts'
 import { useActiveWorkspaceStore } from '../../features/access/stores/activeWorkspaceStore.ts'
 import { useSessionStore } from '../../features/auth/stores/sessionStore.ts'
+import { CreateIssueDialog } from '../../features/issue/components/CreateIssueDialog.tsx'
+import { IssueDrawer } from '../../features/issue/components/IssueDrawer.tsx'
+import { useIssueLink } from '../../features/issue/hooks/useIssueLink.ts'
 import { CreateProjectDialog } from '../../features/project/components/CreateProjectDialog.tsx'
-import { CreatePlaceholderDialog, type CreatableItem } from './CreatePlaceholderDialog.tsx'
+import { CreateWorkspacePlaceholderDialog } from './CreateWorkspacePlaceholderDialog.tsx'
 import type { AppRouteHandle } from './routeHandle.ts'
 import { useAppShellData } from './useAppShellData.ts'
 
 /** Loads the signed-in user's access before showing any part of the app. */
 export function AppShell() {
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const currentUser = useSessionStore((state) => state.session?.user)
   const setSession = useSessionStore((state) => state.setSession)
@@ -21,15 +25,17 @@ export function AppShell() {
 
   if (!currentUser) return null
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    // Leaves first, so the next person to sign in is not returned to this page.
+    await navigate('/login', { replace: true, flushSync: true })
     setSession(null)
     setActiveWorkspaceId(null)
     queryClient.clear()
   }
 
   return (
-    <AccessProvider userId={currentUser.id} onSignOut={handleSignOut}>
-      <AppShellContent currentUser={currentUser} onSignOut={handleSignOut} />
+    <AccessProvider userId={currentUser.id} onSignOut={() => void handleSignOut()}>
+      <AppShellContent currentUser={currentUser} onSignOut={() => void handleSignOut()} />
     </AccessProvider>
   )
 }
@@ -45,9 +51,10 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
   const { can } = useAccess()
   const currentMatch = useMatches().at(-1)
   const setActiveWorkspaceId = useActiveWorkspaceStore((state) => state.setActiveWorkspaceId)
-  const shellData = useAppShellData()
-  const [itemToCreate, setItemToCreate] = useState<CreatableItem | null>(null)
-  const [isCreatingProject, setIsCreatingProject] = useState(false)
+  const shellData = useAppShellData(currentUser.id)
+  const { openIssueKey, closeIssue } = useIssueLink()
+  const [itemToCreate, setItemToCreate] = useState<'workspace' | 'project' | 'issue' | null>(null)
+  const closeCreateDialog = () => setItemToCreate(null)
 
   const projectId = currentMatch?.params.projectId
   const project = shellData.projects.find(({ id }) => id === projectId)
@@ -66,7 +73,7 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
   // Create actions are left out when not permitted, which hides their controls.
   const createActions = {
     onCreateWorkspace: can('workspace:create') ? () => setItemToCreate('workspace') : undefined,
-    onCreateProject: can('project:create') ? () => setIsCreatingProject(true) : undefined,
+    onCreateProject: can('project:create') ? () => setItemToCreate('project') : undefined,
     onCreateIssue: can('issue:create') ? () => setItemToCreate('issue') : undefined,
   }
 
@@ -82,14 +89,28 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
         onSearch={(query) => navigate(`/search?${new URLSearchParams({ q: query })}`)}
         onSignOut={onSignOut}
       />
-      {isCreatingProject && (
-        <CreateProjectDialog
-          workspaceId={shellData.activeWorkspace.id}
-          onClose={() => setIsCreatingProject(false)}
+      {openIssueKey && (
+        <IssueDrawer
+          workspace={shellData.activeWorkspace}
+          issueKey={openIssueKey}
+          onClose={() => void closeIssue()}
         />
       )}
-      {itemToCreate && (
-        <CreatePlaceholderDialog item={itemToCreate} onClose={() => setItemToCreate(null)} />
+      {itemToCreate === 'project' && (
+        <CreateProjectDialog
+          workspaceId={shellData.activeWorkspace.id}
+          onClose={closeCreateDialog}
+        />
+      )}
+      {itemToCreate === 'issue' && (
+        <CreateIssueDialog
+          workspaceId={shellData.activeWorkspace.id}
+          defaultProjectId={project?.id}
+          onClose={closeCreateDialog}
+        />
+      )}
+      {itemToCreate === 'workspace' && (
+        <CreateWorkspacePlaceholderDialog onClose={closeCreateDialog} />
       )}
     </>
   )

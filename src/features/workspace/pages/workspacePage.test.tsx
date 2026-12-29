@@ -39,7 +39,7 @@ describe('roles', () => {
     await renderWorkspace()
     expect(getRow(/^Administrator/)).toHaveTextContent('All permissions')
     expect(within(getRow(/^Administrator/)).queryByRole('button')).not.toBeInTheDocument()
-    expect(getRow(/^Project Manager/)).toHaveTextContent('Create projects, Manage projects, Create issues')
+    expect(getRow(/^Project Manager/)).toHaveTextContent('Create projects, Manage projects, Create and edit issues')
   })
 
   it('creates a role with the chosen permissions, in this workspace only', async () => {
@@ -70,8 +70,8 @@ describe('roles', () => {
   it('edits permissions', async () => {
     const user = await renderWorkspace()
     await clickButton(user, 'Edit Member')
-    expect(screen.getByRole('checkbox', { name: /Create issues/ })).toBeChecked()
-    await user.click(screen.getByRole('checkbox', { name: /Create issues/ }))
+    expect(screen.getByRole('checkbox', { name: /Create and edit issues/ })).toBeChecked()
+    await user.click(screen.getByRole('checkbox', { name: /Create and edit issues/ }))
     await clickButton(user, 'Save changes')
     await waitFor(() => expect(getRow(/^Member/)).toHaveTextContent('View only'))
   })
@@ -107,7 +107,7 @@ describe('roles', () => {
     await clickButton(user, 'Save changes')
 
     expect(await screen.findByRole('row', { name: /^Project Manager 2/ })).toHaveTextContent(
-      'Create projects, Manage projects, Create issues',
+      'Create projects, Manage projects, Create and edit issues',
     )
   })
 })

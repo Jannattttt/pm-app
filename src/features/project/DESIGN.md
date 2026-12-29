@@ -8,6 +8,7 @@
 
 ## 2. Project Page (`/projects/:projectId`)
 - **Header:** Large colour badge, name, key tag and description. `Edit project` and `Delete` need the `project:manage` permission.
+- **Issues:** The project's issues with filters. See `src/features/issue/DESIGN.md`.
 - **Members:** Table with avatar, name, email and project role. `Add member`, `Change role` and `Remove` need `project:manage`. Only people already in the workspace can be added.
 - Breadcrumbs: `Projects / {project}`.
 - Show skeletons while loading, `Project not found` for projects outside the active workspace, and `Try again` after a failure.
@@ -26,4 +27,4 @@
 - **Change Project Role Dialog:** One field and `Save role`, disabled until a different role is chosen.
 
 ## 5. Confirmation Dialogs
-- Confirm before deleting a project or removing a member, using the shared `ConfirmDialog`. Deleting returns to `/projects`.
+- Confirm before deleting a project or removing a member, using the shared `ConfirmDialog`. Deleting a project also deletes its issues, and returns to `/projects`.

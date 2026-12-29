@@ -28,8 +28,8 @@ export function DeleteProjectDialog({ workspaceId, project, onClose }: DeletePro
       onConfirm={() => deleteProject.mutate()}
       onClose={onClose}
     >
-      <span className="font-medium">{project.name}</span> will be deleted for everyone in the
-      workspace. This cannot be undone.
+      <span className="font-medium">{project.name}</span> and all its issues will be deleted for
+      everyone in the workspace. This cannot be undone.
     </ConfirmDialog>
   )
 }
