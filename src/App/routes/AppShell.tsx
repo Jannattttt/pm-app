@@ -1,0 +1,85 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useMatches, useNavigate } from 'react-router'
+import { AppLayout } from '../../components/layouts/AppLayout.tsx'
+import type { UserProfile } from '../../components/layouts/types.ts'
+import { AccessProvider } from '../../features/access/components/AccessProvider.tsx'
+import { useAccess } from '../../features/access/hooks/useAccess.ts'
+import { useActiveWorkspaceStore } from '../../features/access/stores/activeWorkspaceStore.ts'
+import { useSessionStore } from '../../features/auth/stores/sessionStore.ts'
+import { CreatePlaceholderDialog, type CreatableItem } from './CreatePlaceholderDialog.tsx'
+import type { AppRouteHandle } from './routeHandle.ts'
+import { useAppShellData } from './useAppShellData.ts'
+
+/** Loads the signed-in user's access before showing any part of the app. */
+export function AppShell() {
+  const queryClient = useQueryClient()
+  const currentUser = useSessionStore((state) => state.session?.user)
+  const setSession = useSessionStore((state) => state.setSession)
+  const setActiveWorkspaceId = useActiveWorkspaceStore((state) => state.setActiveWorkspaceId)
+
+  if (!currentUser) return null
+
+  const handleSignOut = () => {
+    setSession(null)
+    setActiveWorkspaceId(null)
+    queryClient.clear()
+  }
+
+  return (
+    <AccessProvider userId={currentUser.id} onSignOut={handleSignOut}>
+      <AppShellContent currentUser={currentUser} onSignOut={handleSignOut} />
+    </AccessProvider>
+  )
+}
+
+interface AppShellContentProps {
+  currentUser: UserProfile
+  onSignOut: () => void
+}
+
+/** Connects workspace data, permissions and navigation to the presentational app layout. */
+function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
+  const navigate = useNavigate()
+  const { can } = useAccess()
+  const currentMatch = useMatches().at(-1)
+  const setActiveWorkspaceId = useActiveWorkspaceStore((state) => state.setActiveWorkspaceId)
+  const shellData = useAppShellData()
+  const [itemToCreate, setItemToCreate] = useState<CreatableItem | null>(null)
+
+  const projectId = currentMatch?.params.projectId
+  const project = shellData.projects.find(({ id }) => id === projectId)
+  const pageTitle = project?.name ?? (currentMatch?.handle as AppRouteHandle | undefined)?.title
+  const breadcrumbs = pageTitle ? [{ label: pageTitle }] : []
+
+  const handleSelectWorkspace = (workspaceId: string) => {
+    setActiveWorkspaceId(workspaceId)
+    // The open project belongs to the previous workspace.
+    if (projectId) navigate('/dashboard')
+  }
+
+  // Create actions are left out when not permitted, which hides their controls.
+  const createActions = {
+    onCreateWorkspace: can('workspace:create') ? () => setItemToCreate('workspace') : undefined,
+    onCreateProject: can('project:create') ? () => setItemToCreate('project') : undefined,
+    onCreateIssue: can('issue:create') ? () => setItemToCreate('issue') : undefined,
+  }
+
+  return (
+    <>
+      <AppLayout
+        {...shellData}
+        currentUser={currentUser}
+        breadcrumbs={breadcrumbs}
+        onSelectWorkspace={handleSelectWorkspace}
+        {...createActions}
+        canManageWorkspace={can('workspace:manage')}
+        onSearch={(query) => navigate(`/search?${new URLSearchParams({ q: query })}`)}
+        onSignOut={onSignOut}
+      />
+      {itemToCreate && (
+        <CreatePlaceholderDialog item={itemToCreate} onClose={() => setItemToCreate(null)} />
+      )}
+    </>
+  )
+}
