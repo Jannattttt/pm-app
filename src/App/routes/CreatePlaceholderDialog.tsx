@@ -1,7 +1,7 @@
 import { Button } from '../../components/ui/Button.tsx'
 import { Dialog } from '../../components/ui/Dialog.tsx'
 
-export type CreatableItem = 'issue' | 'project' | 'workspace'
+export type CreatableItem = 'issue' | 'workspace'
 
 interface CreatePlaceholderDialogProps {
   item: CreatableItem

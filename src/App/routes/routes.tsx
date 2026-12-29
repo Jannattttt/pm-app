@@ -5,11 +5,13 @@ import { ForgotPasswordPage } from '../../features/auth/pages/ForgotPasswordPage
 import { LoginPage } from '../../features/auth/pages/LoginPage.tsx'
 import { ResetPasswordPage } from '../../features/auth/pages/ResetPasswordPage.tsx'
 import { SignupPage } from '../../features/auth/pages/SignupPage.tsx'
+import { ProjectPage } from '../../features/project/pages/ProjectPage.tsx'
+import { ProjectsPage } from '../../features/project/pages/ProjectsPage.tsx'
 import { SettingsPage } from '../../features/settings/pages/SettingsPage.tsx'
 import { TeamsPage } from '../../features/teams/pages/TeamsPage.tsx'
 import { WorkspacePage } from '../../features/workspace/pages/WorkspacePage.tsx'
 import { AppShell } from './AppShell.tsx'
-import { PlaceholderPage, ProjectPlaceholderPage } from './PlaceholderPage.tsx'
+import { PlaceholderPage } from './PlaceholderPage.tsx'
 import { RequireAuth } from './RequireAuth.tsx'
 import type { AppRouteHandle } from './routeHandle.ts'
 import { SearchPlaceholderPage } from './SearchPlaceholderPage.tsx'
@@ -32,7 +34,11 @@ export const routes: RouteObject[] = [
     ),
     children: [
       placeholderRoute('/dashboard', 'Dashboard'),
-      placeholderRoute('/projects', 'Project'),
+      {
+        path: '/projects',
+        element: <ProjectsPage />,
+        handle: { title: 'Projects' } satisfies AppRouteHandle,
+      },
       placeholderRoute('/my-issues', 'My Issues'),
       placeholderRoute('/issues', 'All Issues'),
       placeholderRoute('/backlog', 'Backlog'),
@@ -64,8 +70,9 @@ export const routes: RouteObject[] = [
       },
       {
         path: '/projects/:projectId',
-        element: <ProjectPlaceholderPage />,
-        handle: { title: 'Project not found' } satisfies AppRouteHandle,
+        element: <ProjectPage />,
+        // Shown until the project's name is known.
+        handle: { title: 'Project' } satisfies AppRouteHandle,
       },
     ],
   },

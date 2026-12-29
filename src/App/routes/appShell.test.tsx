@@ -45,7 +45,7 @@ describe('routing', () => {
 
   it.each([
     ['/dashboard', 'Dashboard'],
-    ['/projects', 'Project'],
+    ['/projects', 'Projects', 'Project'],
     ['/my-issues', 'My Issues'],
     ['/issues', 'All Issues'],
     ['/projects/api-gateway', 'API Gateway'],
@@ -54,7 +54,7 @@ describe('routing', () => {
     ['/notifications', 'Notifications'],
     ['/calendar', 'Calendar'],
     ['/settings', 'Settings'],
-  ])('shows the page, breadcrumb and active link for %s', async (path, title) => {
+  ])('shows the page, breadcrumb and active link for %s', async (path, title, linkName = title) => {
     await renderRoute(path)
 
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeVisible()
@@ -62,7 +62,7 @@ describe('routing', () => {
     expect(breadcrumbs.getByText(title)).toHaveAttribute('aria-current', 'page')
     const sidebar = within(screen.getByRole('complementary', { name: 'Workspace navigation' }))
     expect(sidebar.getByRole('link', { current: 'page' })).toHaveAccessibleName(
-      expect.stringContaining(title),
+      expect.stringContaining(linkName),
     )
   })
 
@@ -136,6 +136,7 @@ describe('sidebar', () => {
 
   it('groups navigation into titled sections', async () => {
     await renderRoute('/dashboard')
+    await screen.findByRole('link', { name: 'API Gateway' })
     const linksIn = (section: string) =>
       within(screen.getByRole('region', { name: section }))
         .getAllByRole('link')
@@ -160,7 +161,7 @@ describe('sidebar', () => {
     await user.click(getButton('Mobile Team'))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'))
-    expect(screen.getByText('No projects yet')).toBeVisible()
+    expect(await screen.findByText('No projects yet')).toBeVisible()
     expect(screen.queryByRole('link', { name: 'API Gateway' })).not.toBeInTheDocument()
   })
 })
@@ -257,14 +258,11 @@ describe('search', () => {
 })
 
 describe('create actions', () => {
-  it.each([
-    ['New Issue', 'Create issue'],
-    ['Add project', 'Create project'],
-  ])('%s opens the placeholder dialog', async (buttonName, dialogName) => {
+  it('New Issue opens the placeholder dialog', async () => {
     const { user } = await renderRoute('/dashboard')
 
-    await user.click(getButton(buttonName))
-    expect(screen.getByRole('dialog', { name: dialogName })).toBeVisible()
+    await user.click(getButton('New Issue'))
+    expect(screen.getByRole('dialog', { name: 'Create issue' })).toBeVisible()
 
     await user.click(getButton('Close'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

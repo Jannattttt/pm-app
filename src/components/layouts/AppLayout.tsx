@@ -9,6 +9,7 @@ type AppLayoutProps = Omit<SidebarProps, 'isCollapsed' | 'toggleLabel' | 'onTogg
 
 export function AppLayout({
   projects,
+  projectsStatus,
   currentUser,
   myIssuesCount,
   unreadCount,
@@ -23,6 +24,7 @@ export function AppLayout({
   const closeDrawer = useCallback(() => setDrawerLocationKey(null), [])
   const sidebarProps = {
     projects,
+    projectsStatus,
     currentUser,
     myIssuesCount,
     unreadCount,

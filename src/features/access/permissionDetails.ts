@@ -22,6 +22,10 @@ export const PERMISSION_DETAILS: Record<Permission, { label: string; description
     label: 'Create projects',
     description: 'Add projects to the workspace',
   },
+  'project:manage': {
+    label: 'Manage projects',
+    description: 'Edit and delete projects, and choose who is in them',
+  },
   'issue:create': {
     label: 'Create issues',
     description: 'Add issues to projects',

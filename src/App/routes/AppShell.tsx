@@ -7,6 +7,7 @@ import { AccessProvider } from '../../features/access/components/AccessProvider.
 import { useAccess } from '../../features/access/hooks/useAccess.ts'
 import { useActiveWorkspaceStore } from '../../features/access/stores/activeWorkspaceStore.ts'
 import { useSessionStore } from '../../features/auth/stores/sessionStore.ts'
+import { CreateProjectDialog } from '../../features/project/components/CreateProjectDialog.tsx'
 import { CreatePlaceholderDialog, type CreatableItem } from './CreatePlaceholderDialog.tsx'
 import type { AppRouteHandle } from './routeHandle.ts'
 import { useAppShellData } from './useAppShellData.ts'
@@ -46,11 +47,15 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
   const setActiveWorkspaceId = useActiveWorkspaceStore((state) => state.setActiveWorkspaceId)
   const shellData = useAppShellData()
   const [itemToCreate, setItemToCreate] = useState<CreatableItem | null>(null)
+  const [isCreatingProject, setIsCreatingProject] = useState(false)
 
   const projectId = currentMatch?.params.projectId
   const project = shellData.projects.find(({ id }) => id === projectId)
   const pageTitle = project?.name ?? (currentMatch?.handle as AppRouteHandle | undefined)?.title
-  const breadcrumbs = pageTitle ? [{ label: pageTitle }] : []
+  const breadcrumbs = [
+    ...(projectId ? [{ label: 'Projects', href: '/projects' }] : []),
+    ...(pageTitle ? [{ label: pageTitle }] : []),
+  ]
 
   const handleSelectWorkspace = (workspaceId: string) => {
     setActiveWorkspaceId(workspaceId)
@@ -61,7 +66,7 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
   // Create actions are left out when not permitted, which hides their controls.
   const createActions = {
     onCreateWorkspace: can('workspace:create') ? () => setItemToCreate('workspace') : undefined,
-    onCreateProject: can('project:create') ? () => setItemToCreate('project') : undefined,
+    onCreateProject: can('project:create') ? () => setIsCreatingProject(true) : undefined,
     onCreateIssue: can('issue:create') ? () => setItemToCreate('issue') : undefined,
   }
 
@@ -77,6 +82,12 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
         onSearch={(query) => navigate(`/search?${new URLSearchParams({ q: query })}`)}
         onSignOut={onSignOut}
       />
+      {isCreatingProject && (
+        <CreateProjectDialog
+          workspaceId={shellData.activeWorkspace.id}
+          onClose={() => setIsCreatingProject(false)}
+        />
+      )}
       {itemToCreate && (
         <CreatePlaceholderDialog item={itemToCreate} onClose={() => setItemToCreate(null)} />
       )}

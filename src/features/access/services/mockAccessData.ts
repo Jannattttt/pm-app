@@ -55,7 +55,7 @@ const DEFAULT_ROLES: Role[] = [
   {
     id: 'project-manager',
     name: 'Project Manager',
-    permissions: ['project:create', 'issue:create'],
+    permissions: ['project:create', 'project:manage', 'issue:create'],
     isProtected: false,
   },
   { id: 'member', name: 'Member', permissions: ['issue:create'], isProtected: false },

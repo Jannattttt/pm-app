@@ -1,9 +1,12 @@
+import type { ProjectColor } from '../../lib/projectColors.ts'
+
 export interface Workspace {
   id: string
   name: string
 }
 
-export type ProjectColor = 'indigo' | 'emerald' | 'amber' | 'rose' | 'purple' | 'sky'
+/** Whether the list has loaded. */
+export type ProjectsStatus = 'pending' | 'error' | 'success'
 
 export interface ProjectSummary {
   id: string

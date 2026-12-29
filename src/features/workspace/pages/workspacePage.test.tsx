@@ -39,7 +39,7 @@ describe('roles', () => {
     await renderWorkspace()
     expect(getRow(/^Administrator/)).toHaveTextContent('All permissions')
     expect(within(getRow(/^Administrator/)).queryByRole('button')).not.toBeInTheDocument()
-    expect(getRow(/^Project Manager/)).toHaveTextContent('Create projects, Create issues')
+    expect(getRow(/^Project Manager/)).toHaveTextContent('Create projects, Manage projects, Create issues')
   })
 
   it('creates a role with the chosen permissions, in this workspace only', async () => {
@@ -107,7 +107,7 @@ describe('roles', () => {
     await clickButton(user, 'Save changes')
 
     expect(await screen.findByRole('row', { name: /^Project Manager 2/ })).toHaveTextContent(
-      'Create projects, Create issues',
+      'Create projects, Manage projects, Create issues',
     )
   })
 })

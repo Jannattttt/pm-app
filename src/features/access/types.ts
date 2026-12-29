@@ -5,6 +5,7 @@ export const PERMISSIONS = [
   'members:invite',
   'members:manage',
   'project:create',
+  'project:manage',
   'issue:create',
 ] as const
 

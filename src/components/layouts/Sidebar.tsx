@@ -13,19 +13,11 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { BrandLogo } from '../common/BrandLogo.tsx'
+import { ProjectBadge } from '../common/ProjectBadge.tsx'
 import { SidebarLink } from './SidebarLink.tsx'
 import { SidebarSection } from './SidebarSection.tsx'
-import type { ProjectColor, ProjectSummary, UserProfile } from './types.ts'
+import type { ProjectsStatus, ProjectSummary, UserProfile } from './types.ts'
 import { UserMenu } from './UserMenu.tsx'
-
-const PROJECT_COLOR_CLASSES: Record<ProjectColor, string> = {
-  indigo: 'bg-indigo-500',
-  emerald: 'bg-emerald-600',
-  amber: 'bg-amber-600',
-  rose: 'bg-rose-500',
-  purple: 'bg-purple-500',
-  sky: 'bg-sky-600',
-}
 
 interface NavItem {
   to: string
@@ -38,6 +30,7 @@ interface NavItem {
 
 export interface SidebarProps {
   projects: ProjectSummary[]
+  projectsStatus: ProjectsStatus
   currentUser: UserProfile
   myIssuesCount?: number
   unreadCount: number
@@ -67,6 +60,7 @@ function NavList({ items, isCollapsed }: { items: NavItem[]; isCollapsed: boolea
 
 export function Sidebar({
   projects,
+  projectsStatus,
   currentUser,
   myIssuesCount,
   unreadCount,
@@ -154,18 +148,21 @@ export function Sidebar({
                     to={`/projects/${project.id}`}
                     label={project.name}
                     isCollapsed={isCollapsed}
-                    icon={
-                      <span
-                        aria-hidden="true"
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-bold text-white ${PROJECT_COLOR_CLASSES[project.color]}`}
-                      >
-                        {project.name.charAt(0).toUpperCase()}
-                      </span>
-                    }
+                    icon={<ProjectBadge project={project} />}
                   />
                 </li>
               ))}
             </ul>
+          ) : projectsStatus === 'pending' ? (
+            <div role="status" className="space-y-2 px-2.5 py-1">
+              <span className="sr-only">Loading projects</span>
+              <div className="h-5 animate-pulse rounded-md bg-slate-200/70" />
+              <div className="h-5 animate-pulse rounded-md bg-slate-200/70" />
+            </div>
+          ) : projectsStatus === 'error' ? (
+            !isCollapsed && (
+              <p className="px-2.5 text-xs text-slate-500">Projects could not be loaded</p>
+            )
           ) : (
             !isCollapsed && (
               <div className="space-y-1 px-2.5 text-xs">

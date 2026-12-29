@@ -1,16 +1,4 @@
-import type {
-  NotificationItem,
-  ProjectSummary,
-} from '../../components/layouts/types.ts'
-
-/** Projects by workspace ID. Mobile Team has none, which shows the empty state. */
-export const MOCK_PROJECTS: Record<string, ProjectSummary[]> = {
-  'ws-platform': [
-    { id: 'api-gateway', name: 'API Gateway', color: 'indigo' },
-    { id: 'billing-service', name: 'Billing Service', color: 'emerald' },
-    { id: 'web-client', name: 'Web Client', color: 'amber' },
-  ],
-}
+import type { NotificationItem } from '../../components/layouts/types.ts'
 
 export const MOCK_NOTIFICATIONS: NotificationItem[] = [
   {

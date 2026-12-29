@@ -1,6 +1,3 @@
-import { useParams } from 'react-router'
-import { useAppShellData } from './useAppShellData.ts'
-
 interface PlaceholderPageProps {
   title: string
   description?: string
@@ -16,20 +13,5 @@ export function PlaceholderPage({
       <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
       <p className="text-sm text-slate-600">{description}</p>
     </div>
-  )
-}
-
-export function ProjectPlaceholderPage() {
-  const { projectId } = useParams()
-  const { projects } = useAppShellData()
-  const project = projects.find(({ id }) => id === projectId)
-
-  return project ? (
-    <PlaceholderPage title={project.name} />
-  ) : (
-    <PlaceholderPage
-      title="Project not found"
-      description="This project does not exist in the current workspace. Choose another from the sidebar."
-    />
   )
 }

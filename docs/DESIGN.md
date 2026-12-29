@@ -70,7 +70,7 @@
 - **Modals/Dialogs:** Centered, `rounded-xl border border-slate-200 bg-white shadow-lg`, with clear titles, descriptions and footer actions.
 - **Drawers:** Slide in from the right `w-full max-w-lg bg-white border-l border-slate-200 shadow-xl with a bg-slate-900/20 backdrop` for detailed issue and project information. Prefer issue drawers when users need to inspect or edit issues without leaving their current page.
 - **Dropdowns/Popovers:** Compact, white backgrounds, subtle borders and shadows. Use popovers for lightweight contextual actions, not complex forms.
-- **Confirmation Dialogs:** Required for destructive actions such as deleting projects, workspaces or issues.
+- **Confirmation Dialogs:** Use the shared `ConfirmDialog`. Required for destructive actions such as deleting projects, workspaces or issues.
 - Support keyboard navigation, appropriate focus management and accessible dismissal behaviour.
 
 ## 8. Interaction & Feedback States
