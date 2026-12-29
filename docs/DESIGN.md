@@ -4,6 +4,7 @@
   - Primary CTA: `bg-[#1D63ED] hover:bg-[#1752C9] active:bg-[#1241A1] text-white`
   - Focus Ring: `focus-visible:ring-2 focus-visible:ring-[#1D63ED]/30`
   - Soft Brand Tint: `bg-[#1D63ED]/10 text-[#1D63ED]`
+- **Favicon (`public/favicon.svg`):** The `BrandLogo` badge: a white Lucide `Layers` icon on a `#1D63ED` rounded square. Update it whenever the logo or brand colour changes.
 - **Surfaces & Neutrals:**
   - Main Canvas: `bg-white`
   - Secondary Surface: `bg-[#F8F9FB]`
