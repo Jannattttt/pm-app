@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { PROJECT_COLORS } from '../../../lib/projectColors.ts'
 import { PROJECT_ROLES } from '../projectRoles.ts'
+import { PROJECT_STATUSES } from '../projectStatuses.ts'
 
 const NAME_MAX_LENGTH = 50
 const DESCRIPTION_MAX_LENGTH = 160
@@ -21,6 +22,7 @@ export const projectSchema = z.object({
     .trim()
     .max(DESCRIPTION_MAX_LENGTH, `Use ${DESCRIPTION_MAX_LENGTH} characters or fewer`),
   color: z.enum(PROJECT_COLORS),
+  status: z.enum(PROJECT_STATUSES),
 })
 
 export const addMemberSchema = z.object({

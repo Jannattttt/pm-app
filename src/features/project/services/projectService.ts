@@ -28,8 +28,8 @@ function simulateLatency(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, MOCK_LATENCY_MS))
 }
 
-function toProject({ id, key, name, description, color, members }: ProjectRecord): Project {
-  return { id, key, name, description, color, memberCount: members.length }
+function toProject({ id, key, name, description, color, status, members }: ProjectRecord): Project {
+  return { id, key, name, description, color, status, memberCount: members.length }
 }
 
 function findProject(projectId: string): ProjectRecord {

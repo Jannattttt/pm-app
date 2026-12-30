@@ -1,6 +1,6 @@
 import { ChevronDown, FolderKanban } from 'lucide-react'
 import { lazy, Suspense } from 'react'
-import { PROJECT_STATUS_DISPLAY } from '../projectStatusDisplay.ts'
+import { PROJECT_STATUS_DISPLAY } from '../../project/projectStatuses.ts'
 import type { DashboardScope, ProjectStatusCount } from '../types/dashboard.types.ts'
 import { CardEmptyState } from './CardEmptyState.tsx'
 import { DashboardCard } from './DashboardCard.tsx'

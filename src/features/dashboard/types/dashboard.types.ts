@@ -1,11 +1,8 @@
 import type { ProjectColor } from '../../../lib/projectColors.ts'
+import type { ProjectStatus } from '../../project/projectStatuses.ts'
 
 /** Which projects Project Progress covers. */
 export type DashboardScope = 'all' | 'mine'
-
-/** In the order the breakdown lists them. */
-export const PROJECT_STATUSES = ['in_progress', 'completed', 'on_hold', 'planning'] as const
-export type ProjectStatus = (typeof PROJECT_STATUSES)[number]
 
 export interface KpiTrend {
   direction: 'up' | 'neutral'

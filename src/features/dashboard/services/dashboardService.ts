@@ -2,17 +2,16 @@ import { isActiveInvitation, readMockAccessData } from '../../access/services/mo
 import { issueService } from '../../issue/services/issueService.ts'
 import type { Issue } from '../../issue/types.ts'
 import { readMockProjects, type ProjectRecord } from '../../project/services/mockProjectData.ts'
+import type { ProjectStatus } from '../../project/projectStatuses.ts'
 import { addDays, getWeek, toCalendarDate } from '../calendarDate.ts'
-import {
-  PROJECT_STATUSES,
-  type ActivityItem,
-  type DashboardData,
-  type DashboardRequest,
-  type Kpi,
-  type KpiTrend,
-  type ProjectStatus,
-  type RecentProject,
-  type UpcomingDay,
+import type {
+  ActivityItem,
+  DashboardData,
+  DashboardRequest,
+  Kpi,
+  KpiTrend,
+  RecentProject,
+  UpcomingDay,
 } from '../types/dashboard.types.ts'
 import { getMockCommitCount, getMockMilestones } from './mockDashboardData.ts'
 
@@ -26,15 +25,8 @@ const VISIBLE_ACTIVITY = 5
 const DAYS_TO_SEARCH_FOR_MILESTONES = 14
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
-/** Projects have no status of their own yet, so it follows from their issues. */
-function getProjectStatus(issues: Issue[]): ProjectStatus {
-  const active = issues.filter(({ status }) => status !== 'canceled')
-  if (active.length > 0 && active.every(({ status }) => status === 'done')) return 'completed'
-  const hasStarted = active.some(({ status }) =>
-    ['in_progress', 'in_review', 'done'].includes(status),
-  )
-  return hasStarted ? 'in_progress' : 'planning'
-}
+/** In the order the breakdown lists them. */
+const BREAKDOWN_STATUSES: ProjectStatus[] = ['in_progress', 'completed', 'on_hold', 'planning']
 
 function toRecentProject(project: ProjectRecord, issues: Issue[]): RecentProject {
   const { members } = readMockAccessData()
@@ -44,7 +36,7 @@ function toRecentProject(project: ProjectRecord, issues: Issue[]): RecentProject
     name: project.name,
     description: project.description,
     color: project.color,
-    status: getProjectStatus(issues),
+    status: project.status,
     completedIssues: issues.filter(({ status }) => status === 'done').length,
     totalIssues: issues.filter(({ status }) => status !== 'canceled').length,
     members: project.members.map(({ userId }) => ({
@@ -154,7 +146,7 @@ export const dashboardService: DashboardService = {
 
     return {
       kpis: getKpis(workspaceId, projects, issues),
-      projectStatuses: PROJECT_STATUSES.map((status) => ({
+      projectStatuses: BREAKDOWN_STATUSES.map((status) => ({
         status,
         count: projectsInScope.filter((project) => project.status === status).length,
       })),

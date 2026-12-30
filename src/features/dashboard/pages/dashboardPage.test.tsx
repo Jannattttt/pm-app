@@ -53,15 +53,15 @@ describe('dashboard', () => {
     expect(await listStatuses()).toEqual([
       'In Progress 1 33%',
       'Completed 0 0%',
-      'On Hold 0 0%',
-      'Planning 2 67%',
+      'On Hold 1 33%',
+      'Planning 1 33%',
     ])
   })
 
   it('limits project progress to my projects', async () => {
     const { user } = await renderDashboard()
     await user.selectOptions(await screen.findByLabelText('Projects to include'), 'My projects')
-    await waitFor(async () => expect((await listStatuses())[3]).toBe('Planning 1 50%'))
+    await waitFor(async () => expect((await listStatuses())[2]).toBe('On Hold 1 50%'))
   })
 
   it('shows activity and milestones for the chosen date', async () => {

@@ -2,7 +2,7 @@ import { Ellipsis } from 'lucide-react'
 import { Link } from 'react-router'
 import { Popover } from '../../../components/ui/Popover.tsx'
 import { getInitials } from '../../../lib/getInitials.ts'
-import { PROJECT_STATUS_DISPLAY } from '../projectStatusDisplay.ts'
+import { ProjectStatusBadge } from '../../project/components/ProjectStatusBadge.tsx'
 import type { RecentProject } from '../types/dashboard.types.ts'
 
 const VISIBLE_MEMBERS = 3
@@ -16,7 +16,6 @@ const MENU_ITEM_CLASSES =
 export function ProjectMiniCard({ project }: { project: RecentProject }) {
   const { name, members, completedIssues, totalIssues } = project
   const path = `/projects/${project.id}`
-  const status = PROJECT_STATUS_DISPLAY[project.status]
   const hiddenMembers = members.length - VISIBLE_MEMBERS
 
   return (
@@ -84,12 +83,9 @@ export function ProjectMiniCard({ project }: { project: RecentProject }) {
           )}
         </Popover>
       </div>
-      <span
-        className={`inline-flex items-center gap-1.5 self-start rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap ${status.badge}`}
-      >
-        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
-        {status.label}
-      </span>
+      <div>
+        <ProjectStatusBadge status={project.status} />
+      </div>
     </li>
   )
 }

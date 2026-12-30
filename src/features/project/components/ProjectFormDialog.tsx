@@ -4,7 +4,9 @@ import { Button } from '../../../components/ui/Button.tsx'
 import { Dialog } from '../../../components/ui/Dialog.tsx'
 import { FormField } from '../../../components/ui/FormField.tsx'
 import { Input } from '../../../components/ui/Input.tsx'
+import { Select } from '../../../components/ui/Select.tsx'
 import { PROJECT_COLOR_CLASSES, PROJECT_COLORS } from '../../../lib/projectColors.ts'
+import { PROJECT_STATUS_DISPLAY, PROJECT_STATUSES } from '../projectStatuses.ts'
 import { projectSchema, type ProjectFormValues } from '../schemas/projectSchemas.ts'
 import { ProjectError, type ProjectErrorCode } from '../services/projectError.ts'
 import type { Project } from '../types.ts'
@@ -42,6 +44,7 @@ export function ProjectFormDialog({
       key: project?.key ?? '',
       description: project?.description ?? '',
       color: project?.color ?? 'indigo',
+      status: project?.status ?? 'planning',
     },
   })
 
@@ -107,6 +110,17 @@ export function ProjectFormDialog({
                 autoComplete="off"
                 placeholder="What is this project for?"
               />
+            )}
+          </FormField>
+          <FormField label="Status" error={errors.status?.message}>
+            {(controlProps) => (
+              <Select {...controlProps} {...register('status')}>
+                {PROJECT_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {PROJECT_STATUS_DISPLAY[status].label}
+                  </option>
+                ))}
+              </Select>
             )}
           </FormField>
           <fieldset>

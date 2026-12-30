@@ -7,6 +7,7 @@ import { Button } from '../../../components/ui/Button.tsx'
 import { DataTable } from '../../../components/ui/DataTable.tsx'
 import { useAccess } from '../../access/hooks/useAccess.ts'
 import { CreateProjectDialog } from '../components/CreateProjectDialog.tsx'
+import { ProjectStatusBadge } from '../components/ProjectStatusBadge.tsx'
 import { useProjects } from '../hooks/useProjects.ts'
 
 export function ProjectsPage() {
@@ -39,7 +40,7 @@ export function ProjectsPage() {
         }
       >
         {(projects) => (
-          <DataTable label="Projects" columns={['Project', 'Key', 'Members']}>
+          <DataTable label="Projects" columns={['Project', 'Status', 'Key', 'Members']}>
             {projects.map((project) => (
               <tr key={project.id} className="h-12 hover:bg-slate-50">
                 <td className="min-w-56 px-4 py-2">
@@ -57,6 +58,9 @@ export function ProjectsPage() {
                       )}
                     </div>
                   </div>
+                </td>
+                <td className="px-4 py-2">
+                  <ProjectStatusBadge status={project.status} />
                 </td>
                 <td className="px-4 py-2 font-mono text-xs">{project.key}</td>
                 <td className="px-4 py-2">{project.memberCount}</td>

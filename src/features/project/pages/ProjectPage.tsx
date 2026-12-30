@@ -7,6 +7,7 @@ import { IssuesSection } from '../../issue/components/IssuesSection.tsx'
 import { DeleteProjectDialog } from '../components/DeleteProjectDialog.tsx'
 import { EditProjectDialog } from '../components/EditProjectDialog.tsx'
 import { ProjectMembersSection } from '../components/ProjectMembersSection.tsx'
+import { ProjectStatusBadge } from '../components/ProjectStatusBadge.tsx'
 import { useProjects } from '../hooks/useProjects.ts'
 import type { Project } from '../types.ts'
 
@@ -85,7 +86,7 @@ function ProjectContent({ workspaceId, project }: { workspaceId: string; project
     <div className="space-y-8 p-4 md:p-5 lg:p-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <ProjectBadge project={project} size="large" />
             <h1 className="min-w-0 text-2xl font-bold tracking-tight break-words text-slate-900">
               {project.name}
@@ -93,6 +94,7 @@ function ProjectContent({ workspaceId, project }: { workspaceId: string; project
             <span className="rounded-md border border-slate-200/60 bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700">
               {project.key}
             </span>
+            <ProjectStatusBadge status={project.status} />
           </div>
           {project.description && (
             <p className="text-sm break-words text-slate-600">{project.description}</p>

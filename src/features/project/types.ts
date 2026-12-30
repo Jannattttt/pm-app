@@ -1,11 +1,13 @@
 import type { ProjectColor } from '../../lib/projectColors.ts'
 import type { ProjectRole } from './projectRoles.ts'
+import type { ProjectStatus } from './projectStatuses.ts'
 
 /** What people can edit after creating a project. */
 export interface ProjectDetails {
   name: string
   description: string
   color: ProjectColor
+  status: ProjectStatus
 }
 
 export interface Project extends ProjectDetails {

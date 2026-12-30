@@ -40,7 +40,7 @@ describe('ProjectsPage', () => {
   it('lists projects and links to them', async () => {
     const { user } = await renderRoute('/projects')
     const row = screen.getByRole('row', { name: /^Billing Service/ })
-    expect(row).toHaveTextContent('BILL2')
+    expect(row).toHaveTextContent('On HoldBILL2')
 
     await user.click(within(row).getByRole('link', { name: 'Billing Service' }))
     expect(await findHeading('Billing Service')).toBeVisible()
@@ -51,6 +51,7 @@ describe('ProjectsPage', () => {
     await clickButton(user, button)
     await user.type(screen.getByLabelText('Project Name'), 'Data Pipeline')
     await user.type(screen.getByLabelText('Key'), 'data')
+    expect(screen.getByLabelText('Status')).toHaveDisplayValue('Planning')
     await user.click(screen.getByRole('radio', { name: 'purple' }))
     await clickButton(user, 'Create project')
 
@@ -60,7 +61,7 @@ describe('ProjectsPage', () => {
     expect(screen.getByRole('link', { name: 'Data Pipeline' })).toBeVisible()
     expect(await screen.findByRole('row', { name: /^Alex Rivera/ })).toHaveTextContent('Project Lead')
     const [created] = (await projectService.getProjects('ws-platform')).slice(-1)
-    expect(created).toMatchObject({ key: 'DATA', color: 'purple', memberCount: 1 })
+    expect(created).toMatchObject({ key: 'DATA', color: 'purple', status: 'planning', memberCount: 1 })
   })
 
   it('validates the form and reports a taken name or key', async () => {
@@ -106,6 +107,19 @@ describe('ProjectPage', () => {
 
     expect(await findHeading('Web App')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Web App' })).toBeVisible()
+  })
+
+  it('changes the status, also on the dashboard', async () => {
+    const { router, user } = await renderRoute('/projects/web-client')
+    await clickButton(user, 'Edit project')
+    await user.selectOptions(screen.getByLabelText('Status'), 'Completed')
+    await clickButton(user, 'Save changes')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText('Completed', { selector: 'header span' })).toBeVisible()
+
+    await router.navigate('/dashboard')
+    const progress = await screen.findByRole('region', { name: 'Project Progress' })
+    await waitFor(() => expect(progress).toHaveTextContent('Completed 1 33%'))
   })
 
   it('deletes the project after confirmation, without showing "not found"', async () => {
@@ -165,6 +179,9 @@ describe('project roles', () => {
     await expect(projectService.getMembers('old')).resolves.toMatchObject([
       { userId: 'user-demo', role: 'developer' },
     ])
+    // They also had no status.
+    const [project] = await projectService.getProjects('ws-platform')
+    expect(project.status).toBe('planning')
   })
 })
 

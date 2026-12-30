@@ -28,6 +28,7 @@
 ## 3. Semantic Badges & Data Indicators
 - Never use neon or unnecessarily saturated fills. Use soft pastel badges: `rounded-md px-2 py-0.5 text-xs font-medium inline-flex items-center gap-1.5`.
 - **Workflow Status:** Backlog/To-do: `indigo-500`; In Progress: `amber-500`; In Review/QA: `purple-500`; Done: `emerald-500`; Canceled/Blocked: `rose-500`.
+- **Project Status:** Planning: slate; In Progress: brand; On Hold: `amber-500`; Completed: `emerald-500`. Use the shared `ProjectStatusBadge`.
 - **Priority:** Urgent/High: `bg-rose-50 text-rose-600`; Medium: `bg-amber-50 text-amber-600`; Low: `bg-sky-50 text-sky-600`. Include a matching 6px leading dot.
 - **Engineering Tags:** `bg-slate-100 text-slate-700 border border-slate-200/60`.
 - Maintain consistent semantic colours throughout the application. Never rely on colour alone to communicate information.

@@ -1,5 +1,5 @@
 import { Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
-import { PROJECT_STATUS_DISPLAY } from '../projectStatusDisplay.ts'
+import { PROJECT_STATUS_DISPLAY } from '../../project/projectStatuses.ts'
 import type { ProjectStatusCount } from '../types/dashboard.types.ts'
 import { ChartTooltip } from './ChartTooltip.tsx'
 

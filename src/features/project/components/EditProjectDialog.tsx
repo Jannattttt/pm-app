@@ -20,8 +20,8 @@ export function EditProjectDialog({ workspaceId, project, onClose }: EditProject
       error={updateProject.error}
       onClearError={updateProject.reset}
       onClose={onClose}
-      onSubmit={({ name, description, color }) =>
-        updateProject.mutate({ name, description, color }, { onSuccess: onClose })
+      onSubmit={({ name, description, color, status }) =>
+        updateProject.mutate({ name, description, color, status }, { onSuccess: onClose })
       }
     />
   )
