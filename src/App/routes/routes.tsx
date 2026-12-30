@@ -12,6 +12,7 @@ import { MyIssuesPage } from '../../features/issue/pages/MyIssuesPage.tsx'
 import { NotificationsPage } from '../../features/notification/pages/NotificationsPage.tsx'
 import { ProjectPage } from '../../features/project/pages/ProjectPage.tsx'
 import { ProjectsPage } from '../../features/project/pages/ProjectsPage.tsx'
+import { SearchPage } from '../../features/search/pages/SearchPage.tsx'
 import { SettingsPage } from '../../features/settings/pages/SettingsPage.tsx'
 import { TeamsPage } from '../../features/teams/pages/TeamsPage.tsx'
 import { WorkspacePage } from '../../features/workspace/pages/WorkspacePage.tsx'
@@ -19,7 +20,6 @@ import { AppShell } from './AppShell.tsx'
 import { PlaceholderPage } from './PlaceholderPage.tsx'
 import { RequireAuth } from './RequireAuth.tsx'
 import type { AppRouteHandle } from './routeHandle.ts'
-import { SearchPlaceholderPage } from './SearchPlaceholderPage.tsx'
 
 function placeholderRoute(path: string, title: string): RouteObject {
   return {
@@ -90,7 +90,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: '/search',
-        element: <SearchPlaceholderPage />,
+        element: <SearchPage />,
         handle: { title: 'Search' } satisfies AppRouteHandle,
       },
       {

@@ -66,7 +66,7 @@
     - Optional muted parent segments (`text-slate-400 hover:text-slate-600`) + active page title (`font-medium text-slate-900 truncate`).
 - **Middle — Global Search (`md:w-56 lg:w-60 xl:w-md`, exactly centered from `xl`):**
   - Shared `Input` (`h-9`, `type="search"`, `pl-8`) with a leading `Search` icon (`w-4 h-4 text-slate-400`) and placeholder `Search issues and projects`. Wrapped in a `role="search"` form.
-  - Submitting navigates to `/search?q=...`. Blank searches are ignored.
+  - Submitting navigates to `/search?q=...`. Blank searches are ignored. The field shows the current search while its results are open, and is empty after leaving them.
   - Below `md`: Collapses to a `Search` icon button in the right cluster. Opening it moves focus to the field, which replaces the bar's other controls until it is submitted or closed (`X` button or `Escape`). Focus then returns to the icon button.
 - **Right Cluster (`flex items-center justify-end gap-2 sm:gap-4 shrink-0 xl:flex-1`):**
   - **Global Quick-Create Button:** Compact `#1D63ED` button (`h-8 px-2.5 rounded-md bg-[#1D63ED] hover:bg-[#1752C9] text-white text-xs font-medium flex items-center gap-1.5`) with Lucide `Plus` (`w-3.5 h-3.5`) + label `New Issue` (hidden on `< sm`, icon-only square `w-8 h-8` on mobile). Triggers global Create Issue modal from anywhere in the app, with the project already chosen on a project page.

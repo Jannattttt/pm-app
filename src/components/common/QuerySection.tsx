@@ -1,10 +1,10 @@
-import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Button } from '../ui/Button.tsx'
 
 interface QuerySectionProps<T> {
   title: string
-  query: Pick<UseQueryResult<T[]>, 'data' | 'isError' | 'refetch'>
+  /** A list query's result, or part of one. `data` is undefined until it has loaded. */
+  query: { data: T[] | undefined; isError: boolean; refetch: () => unknown }
   emptyMessage: string
   /** Optional control shown beside the heading. */
   action?: ReactNode

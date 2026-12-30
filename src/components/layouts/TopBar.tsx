@@ -22,6 +22,8 @@ export interface TopBarProps extends NotificationsPopoverProps {
   onOpenMobileSidebar: () => void
   /** Omit when the user may not create issues. */
   onCreateIssue?: () => void
+  /** The search whose results are open, or an empty string. */
+  searchQuery: string
   onSearch: (query: string) => void
 }
 
@@ -34,6 +36,7 @@ export function TopBar({
   onCreateWorkspace,
   onOpenMobileSidebar,
   onCreateIssue,
+  searchQuery,
   onSearch,
   ...notificationProps
 }: TopBarProps) {
@@ -82,6 +85,7 @@ export function TopBar({
       >
         <GlobalSearch
           inputRef={searchInputRef}
+          searchQuery={searchQuery}
           onSearch={(query) => {
             setIsSearchOpen(false)
             onSearch(query)

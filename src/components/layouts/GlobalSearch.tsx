@@ -1,13 +1,20 @@
 import { Search } from 'lucide-react'
-import type { RefObject } from 'react'
+import { useEffect, type RefObject } from 'react'
 import { Input } from '../ui/Input.tsx'
 
 interface GlobalSearchProps {
   inputRef: RefObject<HTMLInputElement | null>
+  /** The search whose results are open, or an empty string. */
+  searchQuery: string
   onSearch: (query: string) => void
 }
 
-export function GlobalSearch({ inputRef, onSearch }: GlobalSearchProps) {
+export function GlobalSearch({ inputRef, searchQuery, onSearch }: GlobalSearchProps) {
+  // Follows the address, such as after going back. Typing stays local until submitted.
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.value = searchQuery
+  }, [inputRef, searchQuery])
+
   return (
     <form
       role="search"

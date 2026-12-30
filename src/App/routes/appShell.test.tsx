@@ -249,7 +249,11 @@ describe('search', () => {
 
     await user.clear(input)
     await user.type(input, 'login & signup{Enter}')
-    expect(await screen.findByText(/Results for "login & signup"/)).toBeVisible()
+    expect(await screen.findByText(/results for "login & signup"/)).toBeVisible()
+    expect(input).toHaveValue('login & signup')
+
+    await router.navigate('/projects')
+    await waitFor(() => expect(input).toHaveValue(''))
   })
 
   it('moves focus into the compact search and back on Escape', async () => {

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useMatches, useNavigate } from 'react-router'
+import { useMatches, useNavigate, useSearchParams } from 'react-router'
 import { AppLayout } from '../../components/layouts/AppLayout.tsx'
 import type { UserProfile } from '../../components/layouts/types.ts'
 import { AccessProvider } from '../../features/access/components/AccessProvider.tsx'
@@ -50,6 +50,7 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
   const navigate = useNavigate()
   const { can } = useAccess()
   const currentMatch = useMatches().at(-1)
+  const [searchParams] = useSearchParams()
   const setActiveWorkspaceId = useActiveWorkspaceStore((state) => state.setActiveWorkspaceId)
   const shellData = useAppShellData(currentUser.id)
   const { openIssueKey, closeIssue } = useIssueLink()
@@ -86,6 +87,7 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
         onSelectWorkspace={handleSelectWorkspace}
         {...createActions}
         canManageWorkspace={can('workspace:manage')}
+        searchQuery={(currentMatch?.pathname === '/search' && searchParams.get('q')) || ''}
         onSearch={(query) => navigate(`/search?${new URLSearchParams({ q: query })}`)}
         onSignOut={onSignOut}
       />
