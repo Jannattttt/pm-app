@@ -1,7 +1,7 @@
 import { CheckCircle2, Plus, RefreshCw, Zap, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
+import { formatTimeAgo } from '../../../lib/formatTimeAgo.ts'
 import { useIssueLink } from '../../issue/hooks/useIssueLink.ts'
-import { formatTimeAgo } from '../calendarDate.ts'
 import type { ActivityItem, ActivityKind } from '../types/dashboard.types.ts'
 import { CardEmptyState } from './CardEmptyState.tsx'
 import { DashboardCard } from './DashboardCard.tsx'

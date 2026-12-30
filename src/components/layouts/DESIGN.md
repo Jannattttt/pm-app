@@ -70,11 +70,11 @@
   - Below `md`: Collapses to a `Search` icon button in the right cluster. Opening it moves focus to the field, which replaces the bar's other controls until it is submitted or closed (`X` button or `Escape`). Focus then returns to the icon button.
 - **Right Cluster (`flex items-center justify-end gap-2 sm:gap-4 shrink-0 xl:flex-1`):**
   - **Global Quick-Create Button:** Compact `#1D63ED` button (`h-8 px-2.5 rounded-md bg-[#1D63ED] hover:bg-[#1752C9] text-white text-xs font-medium flex items-center gap-1.5`) with Lucide `Plus` (`w-3.5 h-3.5`) + label `New Issue` (hidden on `< sm`, icon-only square `w-8 h-8` on mobile). Triggers global Create Issue modal from anywhere in the app, with the project already chosen on a project page.
-  - **Notifications Button:** `relative w-9 h-9 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100` (`Bell` icon `w-5 h-5`) with optional `w-2 h-2 rounded-full bg-[#1D63ED] ring-2 ring-white` unread indicator dot. Opens compact notifications popover.
+  - **Notifications Button:** `relative w-9 h-9 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100` (`Bell` icon `w-5 h-5`) with optional `w-2 h-2 rounded-full bg-[#1D63ED] ring-2 ring-white` unread indicator dot. Opens the notifications popover (`w-80`). See `src/features/notification/DESIGN.md`.
   - The user profile menu is in the sidebar, not here.
 
 ## 5. Interaction, State & Accessibility Rules
-- **Props & Data Decoupling:** `<Sidebar />` (`projects`, `currentUser`, `myIssuesCount`, `unreadCount`) and `<TopBar />` (`workspaces`, `activeWorkspace`, `breadcrumbs`, `notifications`, `unreadCount`) receive data via props or lightweight layout hooks—never hardcode user or project arrays inside JSX.
+- **Props & Data Decoupling:** `<Sidebar />` (`projects`, `currentUser`, `myIssuesCount`, `unreadCount`) and `<TopBar />` (`workspaces`, `activeWorkspace`, `breadcrumbs`, `notifications`, `notificationsStatus`, `unreadCount`) receive data via props or lightweight layout hooks—never hardcode user or project arrays inside JSX.
 - **Permissions:** The layout never checks roles itself. `AppShell` omits `onCreateProject`, `onCreateIssue` or `onCreateWorkspace`, and sets `canManageWorkspace` to false, when the user's role in the active workspace does not allow them. Hide the matching controls rather than disabling them. Only list workspaces the user belongs to.
 - **Restricted Pages:** Opening a page without permission shows a centered `Lock` icon (`w-8 h-8 text-slate-300`), `You don't have access to this page` and a link to the dashboard, inside the app shell.
 - **Loading Permissions:** Show the shell skeleton until permissions are known, so restricted controls never flash.

@@ -16,7 +16,7 @@ import { BrandLogo } from '../common/BrandLogo.tsx'
 import { ProjectBadge } from '../common/ProjectBadge.tsx'
 import { SidebarLink } from './SidebarLink.tsx'
 import { SidebarSection } from './SidebarSection.tsx'
-import type { ProjectsStatus, ProjectSummary, UserProfile } from './types.ts'
+import type { LoadStatus, ProjectSummary, UserProfile } from './types.ts'
 import { UserMenu } from './UserMenu.tsx'
 
 interface NavItem {
@@ -30,7 +30,7 @@ interface NavItem {
 
 export interface SidebarProps {
   projects: ProjectSummary[]
-  projectsStatus: ProjectsStatus
+  projectsStatus: LoadStatus
   currentUser: UserProfile
   myIssuesCount?: number
   unreadCount: number

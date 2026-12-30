@@ -3,20 +3,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../ui/Button.tsx'
 import { Breadcrumbs } from './Breadcrumbs.tsx'
 import { GlobalSearch } from './GlobalSearch.tsx'
-import { NotificationsPopover } from './NotificationsPopover.tsx'
-import type { BreadcrumbItem, NotificationItem, Workspace } from './types.ts'
+import { NotificationsPopover, type NotificationsPopoverProps } from './NotificationsPopover.tsx'
+import type { BreadcrumbItem, Workspace } from './types.ts'
 import { WorkspaceSwitcher } from './WorkspaceSwitcher.tsx'
 
 const ICON_BUTTON_CLASSES =
   'shrink-0 rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30'
 
-export interface TopBarProps {
+export interface TopBarProps extends NotificationsPopoverProps {
   workspaces: Workspace[]
   activeWorkspace: Workspace
   /** Trail shown after the workspace switcher. */
   breadcrumbs: BreadcrumbItem[]
-  notifications: NotificationItem[]
-  unreadCount: number
   onSelectWorkspace: (workspaceId: string) => void
   canManageWorkspace: boolean
   /** Omit when the user may not create workspaces. */
@@ -31,14 +29,13 @@ export function TopBar({
   workspaces,
   activeWorkspace,
   breadcrumbs,
-  notifications,
-  unreadCount,
   onSelectWorkspace,
   canManageWorkspace,
   onCreateWorkspace,
   onOpenMobileSidebar,
   onCreateIssue,
   onSearch,
+  ...notificationProps
 }: TopBarProps) {
   // Below `md` the search field is hidden until opened, then covers the bar's other controls.
   const [isSearchOpen, setIsSearchOpen] = useState(false)
@@ -123,7 +120,7 @@ export function TopBar({
             <span className="hidden sm:inline">New Issue</span>
           </Button>
         )}
-        <NotificationsPopover notifications={notifications} unreadCount={unreadCount} />
+        <NotificationsPopover {...notificationProps} />
       </div>
     </header>
   )

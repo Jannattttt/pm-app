@@ -1,3 +1,4 @@
+import type { To } from 'react-router'
 import type { ProjectColor } from '../../lib/projectColors.ts'
 
 export interface Workspace {
@@ -5,8 +6,8 @@ export interface Workspace {
   name: string
 }
 
-/** Whether the list has loaded. */
-export type ProjectsStatus = 'pending' | 'error' | 'success'
+/** Whether a list has loaded. */
+export type LoadStatus = 'pending' | 'error' | 'success'
 
 export interface ProjectSummary {
   id: string
@@ -23,6 +24,8 @@ export interface UserProfile {
 export interface NotificationItem {
   id: string
   message: string
+  /** What the notification is about. */
+  to: To
   /** ISO 8601 timestamp. */
   createdAt: string
   isRead: boolean

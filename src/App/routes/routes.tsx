@@ -9,6 +9,7 @@ import { DashboardPage } from '../../features/dashboard/pages/DashboardPage.tsx'
 import { AllIssuesPage } from '../../features/issue/pages/AllIssuesPage.tsx'
 import { BacklogPage } from '../../features/issue/pages/BacklogPage.tsx'
 import { MyIssuesPage } from '../../features/issue/pages/MyIssuesPage.tsx'
+import { NotificationsPage } from '../../features/notification/pages/NotificationsPage.tsx'
 import { ProjectPage } from '../../features/project/pages/ProjectPage.tsx'
 import { ProjectsPage } from '../../features/project/pages/ProjectsPage.tsx'
 import { SettingsPage } from '../../features/settings/pages/SettingsPage.tsx'
@@ -67,7 +68,11 @@ export const routes: RouteObject[] = [
         element: <TeamsPage />,
         handle: { title: 'Teams' } satisfies AppRouteHandle,
       },
-      placeholderRoute('/notifications', 'Notifications'),
+      {
+        path: '/notifications',
+        element: <NotificationsPage />,
+        handle: { title: 'Notifications' } satisfies AppRouteHandle,
+      },
       placeholderRoute('/calendar', 'Calendar'),
       {
         path: '/workspace',

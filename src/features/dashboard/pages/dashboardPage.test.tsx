@@ -4,9 +4,10 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '../../../App/providers/AppProviders.tsx'
 import { routes } from '../../../App/routes/routes.tsx'
+import { formatTimeAgo } from '../../../lib/formatTimeAgo.ts'
 import { useActiveWorkspaceStore } from '../../access/stores/activeWorkspaceStore.ts'
 import { useSessionStore } from '../../auth/stores/sessionStore.ts'
-import { formatTimeAgo, getWeek, toCalendarDate } from '../calendarDate.ts'
+import { getWeek, toCalendarDate } from '../calendarDate.ts'
 import { dashboardService } from '../services/dashboardService.ts'
 
 async function renderDashboard({ workspaceId = 'ws-platform', userId = 'user-demo' } = {}) {

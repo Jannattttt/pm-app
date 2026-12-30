@@ -1,4 +1,5 @@
 import { readMockAccessData } from '../../access/services/mockAccessData.ts'
+import { addMockNotifications } from '../../notification/services/mockNotificationData.ts'
 import { readMockProjects, type ProjectRecord } from '../../project/services/mockProjectData.ts'
 import type { CreateIssueRequest, Issue, IssueDetails, IssuePerson } from '../types.ts'
 import { readMockIssueData, writeMockIssueData, type IssueRecord } from './mockIssueData.ts'
@@ -78,6 +79,11 @@ export const issueService: IssueService = {
       issues: [...issues, record],
       lastNumbers: { ...lastNumbers, [project.id]: number },
     })
+    addMockNotifications([record.assigneeId], {
+      kind: 'issue_assigned',
+      issueId: record.id,
+      projectId: project.id,
+    })
     return toIssue(record, project)
   },
 
@@ -93,6 +99,17 @@ export const issueService: IssueService = {
       ...data,
       issues: data.issues.map((issue) => (issue.id === issueId ? updated : issue)),
     })
+    const about = { issueId, projectId: project.id }
+    if (updated.assigneeId !== record.assigneeId) {
+      addMockNotifications([updated.assigneeId], { ...about, kind: 'issue_assigned' })
+    }
+    if (updated.status !== record.status) {
+      addMockNotifications([updated.assigneeId, updated.reporterId], {
+        ...about,
+        kind: 'issue_status_changed',
+        status: updated.status,
+      })
+    }
     return toIssue(updated, project)
   },
 

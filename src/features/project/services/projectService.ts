@@ -1,4 +1,5 @@
 import { readMockAccessData } from '../../access/services/mockAccessData.ts'
+import { addMockNotifications } from '../../notification/services/mockNotificationData.ts'
 import type {
   CreateProjectRequest,
   Project,
@@ -106,6 +107,7 @@ export const projectService: ProjectService = {
     const project = findProject(projectId)
     const others = project.members.filter(({ userId }) => userId !== assignment.userId)
     saveProject({ ...project, members: [...others, assignment] })
+    addMockNotifications([assignment.userId], { kind: 'project_added', projectId })
   },
 
   async changeMemberRole(projectId, assignment) {

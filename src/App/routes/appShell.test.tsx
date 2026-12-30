@@ -200,7 +200,7 @@ describe('mobile drawer', () => {
 describe('menus', () => {
   it.each([
     [/Switch workspace/, 'Create Workspace'],
-    [/Notifications/, /Sprint 12 was completed/],
+    [/Notifications/, 'View all notifications'],
     [/User menu/, 'Profile Settings'],
   ])('%s closes on Escape and on an outside click', async (name, content) => {
     const { user } = await renderRoute('/dashboard')
