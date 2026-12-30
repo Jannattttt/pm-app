@@ -3,7 +3,7 @@ import { issueService } from '../services/issueService.ts'
 import type { CreateIssueRequest, Issue, IssueDetails } from '../types.ts'
 
 // Under the projects key, so issues also refresh when a project is renamed or deleted.
-const issuesKey = (workspaceId: string) => ['projects', workspaceId, 'issues']
+export const issuesKey = (workspaceId: string) => ['projects', workspaceId, 'issues']
 
 export function useIssues(workspaceId: string) {
   return useQuery({

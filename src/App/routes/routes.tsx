@@ -5,6 +5,7 @@ import { ForgotPasswordPage } from '../../features/auth/pages/ForgotPasswordPage
 import { LoginPage } from '../../features/auth/pages/LoginPage.tsx'
 import { ResetPasswordPage } from '../../features/auth/pages/ResetPasswordPage.tsx'
 import { SignupPage } from '../../features/auth/pages/SignupPage.tsx'
+import { DashboardPage } from '../../features/dashboard/pages/DashboardPage.tsx'
 import { AllIssuesPage } from '../../features/issue/pages/AllIssuesPage.tsx'
 import { BacklogPage } from '../../features/issue/pages/BacklogPage.tsx'
 import { MyIssuesPage } from '../../features/issue/pages/MyIssuesPage.tsx'
@@ -36,7 +37,11 @@ export const routes: RouteObject[] = [
       </RequireAuth>
     ),
     children: [
-      placeholderRoute('/dashboard', 'Dashboard'),
+      {
+        path: '/dashboard',
+        element: <DashboardPage />,
+        handle: { title: 'Dashboard' } satisfies AppRouteHandle,
+      },
       {
         path: '/projects',
         element: <ProjectsPage />,

@@ -96,7 +96,7 @@ describe('TeamsPage', () => {
     await user.type(screen.getByLabelText('Password'), 'long-enough')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /^Good / })).toBeVisible()
     await user.click(screen.getByRole('link', { name: 'Teams' }))
     const row = await screen.findByRole('row', { name: /Casey Park/ })
     expect(within(row).getByText('Project Manager')).toBeVisible()

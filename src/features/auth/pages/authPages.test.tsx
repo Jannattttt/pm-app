@@ -60,7 +60,7 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText('Password'), MOCK_DEMO_ACCOUNT.password)
     await clickButton(user, 'Sign in')
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /^Good / })).toBeVisible()
     expect(router.state.location.pathname).toBe('/dashboard')
   })
 
@@ -150,7 +150,7 @@ describe('SignupPage', () => {
   it('creates an account and signs in, once per invitation', async () => {
     const { user } = renderRoute(invitedPath)
     await fillSignup(user, 'long-enough')
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /^Good / })).toBeVisible()
     expect(useSessionStore.getState().session?.user.fullName).toBe('Jordan Blake')
 
     await expect(

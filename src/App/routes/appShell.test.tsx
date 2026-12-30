@@ -57,7 +57,9 @@ describe('routing', () => {
   ])('shows the page, breadcrumb and active link for %s', async (path, title, linkName = title) => {
     await renderRoute(path)
 
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    // The dashboard greets the person instead of showing its title.
+    const heading = path === '/dashboard' ? 'Good' : title
+    expect(screen.getByRole('heading', { level: 1, name: new RegExp(`^${heading}`) })).toBeVisible()
     const breadcrumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
     expect(breadcrumbs.getByText(title)).toHaveAttribute('aria-current', 'page')
     const sidebar = within(screen.getByRole('complementary', { name: 'Workspace navigation' }))
@@ -136,7 +138,8 @@ describe('sidebar', () => {
 
   it('groups navigation into titled sections', async () => {
     await renderRoute('/dashboard')
-    await screen.findByRole('link', { name: 'API Gateway' })
+    const projects = within(screen.getByRole('region', { name: 'Projects' }))
+    await projects.findByRole('link', { name: 'API Gateway' })
     const linksIn = (section: string) =>
       within(screen.getByRole('region', { name: section }))
         .getAllByRole('link')
