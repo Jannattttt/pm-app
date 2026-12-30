@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DUE_DATE_ERROR, MAX_DUE_DATE, MIN_DUE_DATE } from '../dueDate.ts'
 import { ISSUE_PRIORITIES, ISSUE_STATUSES, ISSUE_TYPES } from '../issueOptions.ts'
 
 const TITLE_MAX_LENGTH = 120
@@ -23,6 +24,10 @@ export const createIssueSchema = issueTextSchema.extend({
   priority: z.enum(ISSUE_PRIORITIES),
   /** Empty when nobody is assigned. */
   assigneeId: z.string(),
+  /** Empty when there is none. */
+  dueDate: z
+    .string()
+    .refine((date) => !date || (date >= MIN_DUE_DATE && date <= MAX_DUE_DATE), DUE_DATE_ERROR),
 })
 
 export type IssueTextFormValues = z.infer<typeof issueTextSchema>

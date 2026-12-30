@@ -10,6 +10,8 @@ export interface IssueDetails {
   priority: IssuePriority
   /** Must be a member of the issue's project when assigned. */
   assigneeId: string | null
+  /** A calendar date such as "2026-12-30", the same day in every time zone. */
+  dueDate: string | null
 }
 
 export interface IssuePerson {

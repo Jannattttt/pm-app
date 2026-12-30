@@ -5,6 +5,7 @@ import { DataTable } from '../../../components/ui/DataTable.tsx'
 import { useIssueLink } from '../hooks/useIssueLink.ts'
 import type { Issue } from '../types.ts'
 import { IssuePriorityBadge, IssueStatusBadge, IssueTypeLabel } from './IssueBadges.tsx'
+import { IssueDueDate } from './IssueDueDate.tsx'
 
 interface IssueTableProps {
   issues: Issue[]
@@ -26,6 +27,7 @@ export function IssueTable({ issues, showProject = true, renderAction }: IssueTa
         'Priority',
         'Type',
         'Assignee',
+        'Due date',
         ...(showProject ? ['Project'] : []),
         ...(renderAction ? [<span className="sr-only">Actions</span>] : []),
       ]}
@@ -54,6 +56,9 @@ export function IssueTable({ issues, showProject = true, renderAction }: IssueTa
           </td>
           <td className="px-4 py-2 whitespace-nowrap">
             {issue.assignee?.fullName ?? <span className="text-slate-500">Unassigned</span>}
+          </td>
+          <td className="px-4 py-2 whitespace-nowrap">
+            <IssueDueDate issue={issue} />
           </td>
           {showProject && (
             <td className="px-4 py-2">

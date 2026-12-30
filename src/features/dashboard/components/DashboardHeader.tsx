@@ -1,5 +1,5 @@
 import { Calendar } from 'lucide-react'
-import { parseCalendarDate, toCalendarDate } from '../calendarDate.ts'
+import { parseCalendarDate, toCalendarDate } from '../../../lib/calendarDate.ts'
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
   weekday: 'short',

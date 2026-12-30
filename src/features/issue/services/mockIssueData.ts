@@ -34,6 +34,7 @@ function seedIssue(
     number,
     description: '',
     reporterId: 'user-manager',
+    dueDate: null,
     createdAt,
     updatedAt: createdAt,
     ...details,
@@ -49,6 +50,7 @@ const INITIAL_DATA: MockIssueData = {
       priority: 'high',
       assigneeId: 'user-demo',
       updatedAt: '2026-12-16T15:20:00Z',
+      dueDate: '2026-12-16',
     }),
     seedIssue('api-gateway', 2, '2026-12-14T10:30:00Z', {
       title: 'Rate limit login attempts',
@@ -58,6 +60,7 @@ const INITIAL_DATA: MockIssueData = {
       status: 'in_progress',
       priority: 'urgent',
       assigneeId: 'user-demo',
+      dueDate: '2026-12-29',
     }),
     seedIssue('api-gateway', 3, '2026-12-17T13:10:00Z', {
       title: 'Health check reports healthy during a restart',
@@ -66,6 +69,7 @@ const INITIAL_DATA: MockIssueData = {
       priority: 'high',
       assigneeId: 'user-member',
       reporterId: 'user-demo',
+      dueDate: '2026-12-31',
     }),
     seedIssue('api-gateway', 4, '2026-12-21T08:45:00Z', {
       title: 'Document the error response format',
@@ -81,6 +85,7 @@ const INITIAL_DATA: MockIssueData = {
       status: 'todo',
       priority: 'medium',
       assigneeId: 'user-demo',
+      dueDate: '2027-01-06',
     }),
     seedIssue('billing-service', 2, '2026-12-22T14:25:00Z', {
       title: 'Invoice totals round differently from the checkout',
@@ -103,6 +108,7 @@ const INITIAL_DATA: MockIssueData = {
       status: 'todo',
       priority: 'medium',
       assigneeId: 'user-member',
+      dueDate: '2027-01-14',
     }),
     seedIssue('web-client', 3, '2026-12-23T10:15:00Z', {
       title: 'Add keyboard shortcuts to the product list',
@@ -115,9 +121,16 @@ const INITIAL_DATA: MockIssueData = {
   lastNumbers: { 'api-gateway': 4, 'billing-service': 2, 'web-client': 3 },
 }
 
+/** Data stored before due dates existed has none. */
+type StoredIssueData = Omit<MockIssueData, 'issues'> & {
+  issues: (Omit<IssueRecord, 'dueDate'> & Partial<Pick<IssueRecord, 'dueDate'>>)[]
+}
+
 export function readMockIssueData(): MockIssueData {
   const stored = localStorage.getItem(STORAGE_KEY)
-  return stored ? (JSON.parse(stored) as MockIssueData) : INITIAL_DATA
+  if (!stored) return INITIAL_DATA
+  const data = JSON.parse(stored) as StoredIssueData
+  return { ...data, issues: data.issues.map((issue) => ({ dueDate: null, ...issue })) }
 }
 
 export function writeMockIssueData(data: MockIssueData) {

@@ -32,7 +32,7 @@ function findProject(projectId: string): ProjectRecord {
 }
 
 function toIssue(record: IssueRecord, project: ProjectRecord): Issue {
-  const { id, title, description, type, status, priority, createdAt, updatedAt } = record
+  const { id, title, description, type, status, priority, dueDate, createdAt, updatedAt } = record
   return {
     id,
     key: `${project.key}-${record.number}`,
@@ -41,6 +41,7 @@ function toIssue(record: IssueRecord, project: ProjectRecord): Issue {
     type,
     status,
     priority,
+    dueDate,
     project: { id: project.id, name: project.name, color: project.color },
     assignee: record.assigneeId === null ? null : findPerson(record.assigneeId),
     reporter: findPerson(record.reporterId),

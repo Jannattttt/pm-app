@@ -13,6 +13,8 @@ import {
 } from '../issueOptions.ts'
 import type { Issue } from '../types.ts'
 import { IssuePriorityBadge, IssueStatusBadge, IssueTypeLabel } from './IssueBadges.tsx'
+import { IssueDueDate } from './IssueDueDate.tsx'
+import { IssueDueDateField } from './IssueDueDateField.tsx'
 import { IssuePropertySelect } from './IssuePropertySelect.tsx'
 import { LabelOptions } from './LabelOptions.tsx'
 
@@ -21,7 +23,7 @@ interface IssuePropertiesProps {
   issue: Issue
 }
 
-/** Status, priority, type and assignee as fields that save on their own. */
+/** Status, priority, type, assignee and due date as fields that save on their own. */
 export function EditableIssueProperties({ workspaceId, issue }: IssuePropertiesProps) {
   const { data: members = [] } = useProjectMembers(workspaceId, issue.project.id)
   const { assignee } = issue
@@ -69,6 +71,7 @@ export function EditableIssueProperties({ workspaceId, issue }: IssuePropertiesP
           </option>
         ))}
       </IssuePropertySelect>
+      <IssueDueDateField workspaceId={workspaceId} issue={issue} />
     </div>
   )
 }
@@ -80,6 +83,7 @@ export function ReadOnlyIssueProperties({ issue }: Pick<IssuePropertiesProps, 'i
     ['Priority', <IssuePriorityBadge priority={issue.priority} />],
     ['Type', <IssueTypeLabel type={issue.type} />],
     ['Assignee', issue.assignee?.fullName ?? 'Unassigned'],
+    ['Due date', <IssueDueDate issue={issue} />],
   ]
 
   return (

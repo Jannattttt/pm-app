@@ -145,6 +145,7 @@ describe('events', () => {
       type: 'task',
       status: 'todo',
       priority: 'medium',
+      dueDate: null,
     })
     const messages = await messagesFor('user-demo')
     expect(messages).toContain('Sam Lee added you to Web Client')

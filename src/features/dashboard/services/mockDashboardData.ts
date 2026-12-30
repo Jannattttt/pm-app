@@ -1,4 +1,4 @@
-import { parseCalendarDate } from '../calendarDate.ts'
+import { parseCalendarDate } from '../../../lib/calendarDate.ts'
 import type { Milestone } from '../types/dashboard.types.ts'
 
 /**

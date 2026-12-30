@@ -34,10 +34,10 @@ export function IssueFilters({
   const { data: members = [] } = useMembers(workspaceId)
   const { data: projects = [] } = useProjects(workspaceId)
 
-  const renderFilter = (name: keyof IssueFilterValues, children: ReactNode) => (
+  const renderFilter = (name: keyof IssueFilterValues, children: ReactNode, label: string = name) => (
     <div className="w-[calc(50%-0.25rem)] sm:w-44">
       <Select
-        aria-label={`Filter by ${name}`}
+        aria-label={`Filter by ${label}`}
         value={filters[name]}
         // The options below only offer valid values.
         onChange={(event) =>
@@ -91,6 +91,16 @@ export function IssueFilters({
             ))}
           </>,
         )}
+      {renderFilter(
+        'dueDate',
+        <>
+          <option value="all">Any due date</option>
+          <option value="overdue">Overdue</option>
+          <option value="soon">Due in 7 days</option>
+          <option value="none">No due date</option>
+        </>,
+        'due date',
+      )}
       {onClear && (
         <Button variant="outline" onClick={onClear}>
           Reset filters

@@ -7,7 +7,7 @@ import { routes } from '../../../App/routes/routes.tsx'
 import { formatTimeAgo } from '../../../lib/formatTimeAgo.ts'
 import { useActiveWorkspaceStore } from '../../access/stores/activeWorkspaceStore.ts'
 import { useSessionStore } from '../../auth/stores/sessionStore.ts'
-import { getWeek, toCalendarDate } from '../calendarDate.ts'
+import { getWeek, toCalendarDate } from '../../../lib/calendarDate.ts'
 import { dashboardService } from '../services/dashboardService.ts'
 
 async function renderDashboard({ workspaceId = 'ws-platform', userId = 'user-demo' } = {}) {

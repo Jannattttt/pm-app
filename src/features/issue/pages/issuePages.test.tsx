@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -45,7 +45,10 @@ beforeEach(() => {
   localStorage.clear()
   useActiveWorkspaceStore.setState({ activeWorkspaceId: null })
 })
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 describe('issue lists', () => {
   it('filters all issues and resets the filters', async () => {
@@ -157,6 +160,7 @@ describe('creating an issue', () => {
       status: 'backlog',
       priority: 'low',
       assigneeId: null,
+      dueDate: null,
     })
     expect(created.key).toBe('WEB-4')
   })
@@ -264,6 +268,82 @@ describe('issue drawer', () => {
     await user.type(screen.getByLabelText('Password'), 'password123')
     await clickButton(user, 'Sign in')
     expect(await findDrawer('API-2')).toBeTruthy()
+  })
+})
+
+describe('due dates', () => {
+  const setToday = (date: string) =>
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${date}T12:00:00`) })
+
+  it('marks open issues as overdue from the day after', async () => {
+    setToday('2026-12-31')
+    const { user } = await renderRoute('/issues')
+    const table = within(await findTable())
+    // API-1 was due earlier but is done, and API-3 is due today.
+    expect(table.getAllByText('Overdue:')).toHaveLength(1)
+    expect(table.getByRole('row', { name: /^API-2 .*Overdue: ?Dec 29, 2026/ })).toBeVisible()
+
+    const filter = screen.getByLabelText('Filter by due date')
+    await user.selectOptions(filter, 'Overdue')
+    expect(listedKeys()).toEqual(['API-2'])
+    await user.selectOptions(filter, 'Due in 7 days')
+    expect(listedKeys()).toEqual(['API-3', 'BILL-1'])
+    await user.selectOptions(filter, 'No due date')
+    expect(listedKeys()).toEqual(['WEB-3', 'BILL-2', 'API-4', 'WEB-1'])
+  })
+
+  it('can be set when creating an issue', async () => {
+    const { user } = await renderRoute('/projects/web-client')
+    await findTable()
+    await clickButton(user, 'New Issue')
+    const dialog = within(screen.getByRole('dialog', { name: 'New issue' }))
+    await user.type(dialog.getByLabelText('Title'), 'Show delivery dates')
+    const input = dialog.getByLabelText('Due date (optional)')
+    fireEvent.change(input, { target: { value: '0202-02-01' } })
+    await user.click(dialog.getByRole('button', { name: 'Create issue' }))
+    expect(await dialog.findByText(/Enter a complete date/)).toBeVisible()
+
+    fireEvent.change(input, { target: { value: '2027-02-01' } })
+    await user.click(dialog.getByRole('button', { name: 'Create issue' }))
+    const drawer = await findDrawer('WEB-4')
+    expect(await drawer.findByLabelText('Due date')).toHaveValue('2027-02-01')
+  })
+
+  it('saves in the drawer once complete, and can be cleared', async () => {
+    const { user } = await renderRoute('/issues?issue=API-4')
+    const drawer = await findDrawer('API-4')
+    const input = await drawer.findByLabelText('Due date')
+    const updateIssue = vi.spyOn(issueService, 'updateIssue')
+
+    fireEvent.change(input, { target: { value: '0202-02-01' } })
+    fireEvent.blur(input)
+    expect(drawer.getByText(/Enter a complete date/)).toBeVisible()
+    expect(updateIssue).not.toHaveBeenCalled()
+
+    fireEvent.change(input, { target: { value: '2027-02-01' } })
+    await waitFor(async () => expect((await getIssue('API-4'))?.dueDate).toBe('2027-02-01'))
+    expect(drawer.queryByText(/Enter a complete date/)).not.toBeInTheDocument()
+
+    await user.click(drawer.getByRole('button', { name: 'Clear due date' }))
+    await waitFor(async () => expect((await getIssue('API-4'))?.dueDate).toBeNull())
+    expect(input).toHaveValue('')
+  })
+
+  it('goes back to the saved date when a change fails', async () => {
+    vi.spyOn(issueService, 'updateIssue').mockRejectedValue(new Error('Offline'))
+    await renderRoute('/issues?issue=API-2')
+    const drawer = await findDrawer('API-2')
+    const input = await drawer.findByLabelText('Due date')
+    fireEvent.change(input, { target: { value: '2027-02-01' } })
+    expect(await drawer.findByRole('alert')).toHaveTextContent('This change was not saved')
+    expect(input).toHaveValue('2026-12-29')
+  })
+
+  it('reads issues that were stored before due dates existed', async () => {
+    await issueService.updateIssue('api-gateway-4', { title: 'Older' })
+    const stored = localStorage.getItem('pm-app-mock-issues') ?? ''
+    localStorage.setItem('pm-app-mock-issues', stored.replace(/"dueDate":[^,}]+,/g, ''))
+    expect((await getIssue('API-2'))?.dueDate).toBeNull()
   })
 })
 

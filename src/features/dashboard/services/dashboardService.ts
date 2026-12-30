@@ -3,7 +3,7 @@ import { issueService } from '../../issue/services/issueService.ts'
 import type { Issue } from '../../issue/types.ts'
 import { readMockProjects, type ProjectRecord } from '../../project/services/mockProjectData.ts'
 import type { ProjectStatus } from '../../project/projectStatuses.ts'
-import { addDays, getWeek, toCalendarDate } from '../calendarDate.ts'
+import { addDays, getWeek, toCalendarDate } from '../../../lib/calendarDate.ts'
 import type {
   ActivityItem,
   DashboardData,

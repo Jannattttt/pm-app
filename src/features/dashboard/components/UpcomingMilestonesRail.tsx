@@ -1,5 +1,5 @@
 import { CalendarClock, GitBranch, Video, type LucideIcon } from 'lucide-react'
-import { parseCalendarDate } from '../calendarDate.ts'
+import { parseCalendarDate } from '../../../lib/calendarDate.ts'
 import type { MilestoneKind, UpcomingDay } from '../types/dashboard.types.ts'
 import { CardEmptyState } from './CardEmptyState.tsx'
 import { DashboardCard } from './DashboardCard.tsx'

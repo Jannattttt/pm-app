@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import type { BaseSyntheticEvent } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Button } from '../../../components/ui/Button.tsx'
 import { Dialog } from '../../../components/ui/Dialog.tsx'
@@ -8,6 +9,7 @@ import { Select } from '../../../components/ui/Select.tsx'
 import { Textarea } from '../../../components/ui/Textarea.tsx'
 import { useSessionStore } from '../../auth/stores/sessionStore.ts'
 import { useProjectMembers, useProjects } from '../../project/hooks/useProjects.ts'
+import { DUE_DATE_ERROR, MAX_DUE_DATE, MIN_DUE_DATE } from '../dueDate.ts'
 import { useIssueLink } from '../hooks/useIssueLink.ts'
 import { useCreateIssue } from '../hooks/useIssues.ts'
 import {
@@ -42,6 +44,7 @@ export function CreateIssueDialog({
     control,
     register,
     handleSubmit,
+    setError,
     setValue,
     formState: { errors },
   } = useForm<CreateIssueFormValues>({
@@ -54,6 +57,7 @@ export function CreateIssueDialog({
       status: 'backlog',
       priority: 'medium',
       assigneeId: '',
+      dueDate: '',
     },
   })
   const projectId = useWatch({ control, name: 'projectId' })
@@ -67,10 +71,19 @@ export function CreateIssueDialog({
   if (!projectId) assigneeHint = 'Choose a project first'
   else if (membersFailed) assigneeHint = 'Project members could not be loaded'
 
-  const handleCreate = ({ assigneeId, ...values }: CreateIssueFormValues) => {
+  const handleCreate = (
+    { assigneeId, dueDate, ...values }: CreateIssueFormValues,
+    event?: BaseSyntheticEvent,
+  ) => {
     if (!reporterId) return
+    // Browsers report a half-typed date as empty, so it would be lost without notice.
+    const dueDateInput = (event?.target as HTMLFormElement | undefined)?.elements.namedItem('dueDate')
+    if (dueDateInput instanceof HTMLInputElement && dueDateInput.validity.badInput) {
+      setError('dueDate', { message: DUE_DATE_ERROR }, { shouldFocus: true })
+      return
+    }
     createIssue.mutate(
-      { ...values, assigneeId: assigneeId || null, reporterId },
+      { ...values, assigneeId: assigneeId || null, dueDate: dueDate || null, reporterId },
       {
         onSuccess: ({ key }) => {
           onClose()
@@ -174,6 +187,17 @@ export function CreateIssueDialog({
                     </option>
                   ))}
                 </Select>
+              )}
+            </FormField>
+            <FormField label="Due date (optional)" error={errors.dueDate?.message}>
+              {(controlProps) => (
+                <Input
+                  {...controlProps}
+                  {...register('dueDate')}
+                  type="date"
+                  min={MIN_DUE_DATE}
+                  max={MAX_DUE_DATE}
+                />
               )}
             </FormField>
           </div>

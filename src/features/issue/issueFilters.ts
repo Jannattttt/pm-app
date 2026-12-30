@@ -1,3 +1,4 @@
+import { isDueSoon, isOverdue } from './dueDate.ts'
 import { isOpenStatus, type IssuePriority, type IssueStatus } from './issueOptions.ts'
 import type { Issue } from './types.ts'
 
@@ -10,6 +11,7 @@ export interface IssueFilterValues {
   assignee: string
   /** A project ID or `all`. */
   project: string
+  dueDate: 'overdue' | 'soon' | 'none' | 'all'
 }
 
 export const NO_FILTERS: IssueFilterValues = {
@@ -17,16 +19,25 @@ export const NO_FILTERS: IssueFilterValues = {
   priority: 'all',
   assignee: 'all',
   project: 'all',
+  dueDate: 'all',
+}
+
+const DUE_DATE_CHECKS: Record<IssueFilterValues['dueDate'], (issue: Issue) => boolean> = {
+  all: () => true,
+  overdue: isOverdue,
+  soon: isDueSoon,
+  none: (issue) => issue.dueDate === null,
 }
 
 export function filterIssues(issues: Issue[], filters: IssueFilterValues): Issue[] {
-  const { status, priority, assignee, project } = filters
+  const { status, priority, assignee, project, dueDate } = filters
   return issues.filter(
     (issue) =>
       (status === 'all' ||
         (status === 'open' ? isOpenStatus(issue.status) : issue.status === status)) &&
       (priority === 'all' || issue.priority === priority) &&
       (assignee === 'all' || (issue.assignee?.userId ?? UNASSIGNED) === assignee) &&
-      (project === 'all' || issue.project.id === project),
+      (project === 'all' || issue.project.id === project) &&
+      DUE_DATE_CHECKS[dueDate](issue),
   )
 }
