@@ -5,6 +5,7 @@ import { ForgotPasswordPage } from '../../features/auth/pages/ForgotPasswordPage
 import { LoginPage } from '../../features/auth/pages/LoginPage.tsx'
 import { ResetPasswordPage } from '../../features/auth/pages/ResetPasswordPage.tsx'
 import { SignupPage } from '../../features/auth/pages/SignupPage.tsx'
+import { CalendarPage } from '../../features/calendar/pages/CalendarPage.tsx'
 import { DashboardPage } from '../../features/dashboard/pages/DashboardPage.tsx'
 import { AllIssuesPage } from '../../features/issue/pages/AllIssuesPage.tsx'
 import { BacklogPage } from '../../features/issue/pages/BacklogPage.tsx'
@@ -17,17 +18,8 @@ import { SettingsPage } from '../../features/settings/pages/SettingsPage.tsx'
 import { TeamsPage } from '../../features/teams/pages/TeamsPage.tsx'
 import { WorkspacePage } from '../../features/workspace/pages/WorkspacePage.tsx'
 import { AppShell } from './AppShell.tsx'
-import { PlaceholderPage } from './PlaceholderPage.tsx'
 import { RequireAuth } from './RequireAuth.tsx'
 import type { AppRouteHandle } from './routeHandle.ts'
-
-function placeholderRoute(path: string, title: string): RouteObject {
-  return {
-    path,
-    element: <PlaceholderPage title={title} />,
-    handle: { title } satisfies AppRouteHandle,
-  }
-}
 
 export const routes: RouteObject[] = [
   { path: '/', element: <Navigate to="/dashboard" replace /> },
@@ -73,7 +65,11 @@ export const routes: RouteObject[] = [
         element: <NotificationsPage />,
         handle: { title: 'Notifications' } satisfies AppRouteHandle,
       },
-      placeholderRoute('/calendar', 'Calendar'),
+      {
+        path: '/calendar',
+        element: <CalendarPage />,
+        handle: { title: 'Calendar' } satisfies AppRouteHandle,
+      },
       {
         path: '/workspace',
         element: (
