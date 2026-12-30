@@ -11,7 +11,7 @@ import { CreateIssueDialog } from '../../features/issue/components/CreateIssueDi
 import { IssueDrawer } from '../../features/issue/components/IssueDrawer.tsx'
 import { useIssueLink } from '../../features/issue/hooks/useIssueLink.ts'
 import { CreateProjectDialog } from '../../features/project/components/CreateProjectDialog.tsx'
-import { CreateWorkspacePlaceholderDialog } from './CreateWorkspacePlaceholderDialog.tsx'
+import { CreateWorkspaceDialog } from '../../features/workspace/components/CreateWorkspaceDialog.tsx'
 import type { AppRouteHandle } from './routeHandle.ts'
 import { useAppShellData } from './useAppShellData.ts'
 
@@ -111,9 +111,7 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
           onClose={closeCreateDialog}
         />
       )}
-      {itemToCreate === 'workspace' && (
-        <CreateWorkspacePlaceholderDialog onClose={closeCreateDialog} />
-      )}
+      {itemToCreate === 'workspace' && <CreateWorkspaceDialog onClose={closeCreateDialog} />}
     </>
   )
 }

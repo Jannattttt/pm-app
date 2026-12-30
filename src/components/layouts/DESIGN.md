@@ -61,7 +61,7 @@
   - Hamburger Button (`Menu`, `< lg` only): opens the mobile drawer. On desktop, the sidebar toggle is in the sidebar header, not here.
   - Workspace Switcher (`flex items-center gap-2 px-2 py-1 rounded-md hover:bg-slate-100`):
     - Square workspace avatar (`w-6 h-6 rounded-md bg-[#1D63ED] text-white text-xs font-bold`) + truncated workspace name (`text-sm font-semibold text-slate-900`, hidden on `< sm`) + `ChevronsUpDown` (`w-4 h-4 text-slate-400`).
-    - Popover Menu: Lists available workspaces (active workspace shows a `#1D63ED` `Check` icon) + divider + `Manage Workspace` (`/workspace` — icon: `Building2`, members, roles and workspace overview) + `Create Workspace` (icon: `Plus`).
+    - Popover Menu: Lists available workspaces (active workspace shows a `#1D63ED` `Check` icon) + divider + `Manage Workspace` (`/workspace` — icon: `Building2`, members, roles and workspace overview) + `Create Workspace` (icon: `Plus`, opens the dialog described in `src/features/workspace/DESIGN.md`).
   - Dynamic Breadcrumbs (`flex items-center gap-1.5 text-sm truncate`), after a `/` separator (`text-slate-300`):
     - Optional muted parent segments (`text-slate-400 hover:text-slate-600`) + active page title (`font-medium text-slate-900 truncate`).
 - **Middle — Global Search (`md:w-56 lg:w-60 xl:w-md`, exactly centered from `xl`):**

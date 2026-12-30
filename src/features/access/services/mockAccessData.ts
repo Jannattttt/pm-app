@@ -32,13 +32,19 @@ export interface RoleRecord extends Role {
   workspaceId: string
 }
 
+interface WorkspaceRecord {
+  id: string
+  name: string
+}
+
 interface MockAccessData {
+  workspaces: WorkspaceRecord[]
   roles: RoleRecord[]
   members: MemberRecord[]
   invitations: InvitationRecord[]
 }
 
-export const MOCK_WORKSPACES = [
+const INITIAL_WORKSPACES: WorkspaceRecord[] = [
   { id: 'ws-platform', name: 'Platform Team' },
   { id: 'ws-mobile', name: 'Mobile Team' },
 ]
@@ -61,14 +67,17 @@ const DEFAULT_ROLES: Role[] = [
   { id: 'member', name: 'Member', permissions: ['issue:create'], isProtected: false },
 ]
 
+function getDefaultRoles(workspaceId: string): RoleRecord[] {
+  return DEFAULT_ROLES.map((role) => ({ ...role, workspaceId }))
+}
+
 const ALEX = { userId: 'user-demo', fullName: 'Alex Rivera', email: 'alex@company.com' }
 const SAM = { userId: 'user-manager', fullName: 'Sam Lee', email: 'sam@company.com' }
 const TAYLOR = { userId: 'user-member', fullName: 'Taylor Kim', email: 'taylor@company.com' }
 
 const INITIAL_DATA: MockAccessData = {
-  roles: MOCK_WORKSPACES.flatMap(({ id }) =>
-    DEFAULT_ROLES.map((role) => ({ ...role, workspaceId: id })),
-  ),
+  workspaces: INITIAL_WORKSPACES,
+  roles: INITIAL_WORKSPACES.flatMap(({ id }) => getDefaultRoles(id)),
   members: [
     { ...ALEX, workspaceId: 'ws-platform', roleId: 'administrator' },
     { ...ALEX, workspaceId: 'ws-mobile', roleId: 'administrator' },
@@ -112,9 +121,27 @@ export function findRole(workspaceId: string, roleId: string): Role {
   return role
 }
 
-export function findWorkspace(workspaceId: string) {
-  const workspace = MOCK_WORKSPACES.find(({ id }) => id === workspaceId)
+export function findWorkspace(workspaceId: string): WorkspaceRecord {
+  const workspace = readMockAccessData().workspaces.find(({ id }) => id === workspaceId)
   if (!workspace) throw new Error(`Unknown workspace: ${workspaceId}`)
+  return workspace
+}
+
+/** Adds a workspace with the default roles and its creator as administrator. */
+export function addWorkspace(name: string, creatorId: string): WorkspaceRecord {
+  const data = readMockAccessData()
+  const creator = data.members.find(({ userId }) => userId === creatorId)
+  if (!creator) throw new Error(`Unknown user: ${creatorId}`)
+  const workspace = { id: `ws-${crypto.randomUUID()}`, name }
+  writeMockAccessData({
+    ...data,
+    workspaces: [...data.workspaces, workspace],
+    roles: [...data.roles, ...getDefaultRoles(workspace.id)],
+    members: [
+      ...data.members,
+      { ...creator, workspaceId: workspace.id, roleId: ADMINISTRATOR_ROLE_ID },
+    ],
+  })
   return workspace
 }
 

@@ -267,14 +267,14 @@ describe('search', () => {
 })
 
 describe('create actions', () => {
-  it('Create Workspace opens the placeholder dialog', async () => {
+  it('Create Workspace opens its dialog', async () => {
     const { user } = await renderRoute('/dashboard')
 
     await user.click(getButton(/Switch workspace/))
     await user.click(getButton('Create Workspace'))
-    expect(screen.getByRole('dialog', { name: 'Create workspace' })).toBeVisible()
+    expect(screen.getByRole('dialog', { name: 'New workspace' })).toBeVisible()
 
-    await user.click(getButton('Close'))
+    await user.click(getButton('Cancel'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
