@@ -2,6 +2,7 @@
 export const PERMISSIONS = [
   'workspace:create',
   'workspace:manage',
+  'workspace:delete',
   'members:invite',
   'members:manage',
   'project:create',

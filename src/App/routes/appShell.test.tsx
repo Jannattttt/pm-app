@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -105,6 +105,20 @@ describe('permissions', () => {
 
     expect(await screen.findByText('No projects yet')).toBeVisible()
     expect(screen.queryByRole('button', { name: /project/ })).not.toBeInTheDocument()
+  })
+
+  it('stays in the same workspace after a reload', async () => {
+    const { user } = await renderRoute('/dashboard')
+    await user.click(getButton(/Switch workspace/))
+    await user.click(getButton('Mobile Team'))
+    const stored = sessionStorage.getItem('pm-app-active-workspace') ?? ''
+    cleanup()
+
+    useActiveWorkspaceStore.setState({ activeWorkspaceId: null })
+    sessionStorage.setItem('pm-app-active-workspace', stored)
+    await useActiveWorkspaceStore.persist.rehydrate()
+    await renderRoute('/dashboard')
+    expect(getButton('Switch workspace, current: Mobile Team')).toBeVisible()
   })
 
   it('shows nothing of the app to a user without a workspace', async () => {

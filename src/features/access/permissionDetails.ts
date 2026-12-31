@@ -8,7 +8,11 @@ export const PERMISSION_DETAILS: Record<Permission, { label: string; description
   },
   'workspace:manage': {
     label: 'Manage workspace',
-    description: 'Open workspace settings and edit roles',
+    description: 'Open workspace settings, rename the workspace and edit roles',
+  },
+  'workspace:delete': {
+    label: 'Delete workspace',
+    description: 'Delete the workspace and everything in it',
   },
   'members:invite': {
     label: 'Invite members',

@@ -145,6 +145,28 @@ export function addWorkspace(name: string, creatorId: string): WorkspaceRecord {
   return workspace
 }
 
+export function renameWorkspace(workspaceId: string, name: string) {
+  const data = readMockAccessData()
+  writeMockAccessData({
+    ...data,
+    workspaces: data.workspaces.map((workspace) =>
+      workspace.id === workspaceId ? { ...workspace, name } : workspace,
+    ),
+  })
+}
+
+/** Removes the workspace with its roles, members and invitations. */
+export function removeWorkspace(workspaceId: string) {
+  const data = readMockAccessData()
+  const isElsewhere = (record: { workspaceId: string }) => record.workspaceId !== workspaceId
+  writeMockAccessData({
+    workspaces: data.workspaces.filter(({ id }) => id !== workspaceId),
+    roles: data.roles.filter(isElsewhere),
+    members: data.members.filter(isElsewhere),
+    invitations: data.invitations.filter(isElsewhere),
+  })
+}
+
 /** Updates the person's details in every workspace they belong to. */
 export function updateMemberDetails(
   userId: string,

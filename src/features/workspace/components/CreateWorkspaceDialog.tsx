@@ -7,7 +7,7 @@ import { FormField } from '../../../components/ui/FormField.tsx'
 import { Input } from '../../../components/ui/Input.tsx'
 import { useActiveWorkspaceStore } from '../../access/stores/activeWorkspaceStore.ts'
 import { useSessionStore } from '../../auth/stores/sessionStore.ts'
-import { useCreateWorkspace } from '../hooks/useCreateWorkspace.ts'
+import { useCreateWorkspace } from '../hooks/useWorkspaces.ts'
 import { workspaceSchema, type WorkspaceFormValues } from '../schemas/workspaceSchema.ts'
 import { WorkspaceError } from '../services/workspaceError.ts'
 
