@@ -59,6 +59,8 @@
 - **Buttons:** Toolbar: `h-8`; Forms: `h-9`. Use `px-3 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors`. Disabled: `disabled:opacity-50 disabled:pointer-events-none`. 
 - **Destructive CTA:** `bg-rose-600 hover:bg-rose-700 text-white`
 - **Inputs/Selects:** Use the shared `Input`, `Select` and `Textarea` components. `h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D63ED] focus:outline-none focus:ring-2 focus:ring-[#1D63ED]/20`.
+- **View Tabs:** Links in `h-11 px-3 text-sm font-medium` with a leading icon, on a `border-b border-slate-200/80` row. Current: `border-b-2 border-brand text-slate-900`; others: `text-slate-500 hover:text-slate-900`.
+- **Avatars:** Use the shared `PersonAvatar` (28px, `bg-slate-200 text-slate-700` initials) and always give the person's name as text or for screen readers.
 - **Cards:** `rounded-xl border border-slate-200 bg-white shadow-sm`. Use consistent padding and minimal shadows.
 
 ## 6. Tables & Data Presentation
@@ -72,7 +74,7 @@
 
 ## 7. Overlays & Interactive Elements
 - **Modals/Dialogs:** Centered, `rounded-xl border border-slate-200 bg-white shadow-lg`, with clear titles, descriptions and footer actions.
-- **Drawers:** Slide in from the right `w-full max-w-lg bg-white border-l border-slate-200 shadow-xl with a bg-slate-900/20 backdrop` for detailed issue and project information. Prefer issue drawers when users need to inspect or edit issues without leaving their current page.
+- **Drawers:** Slide in from the right `w-full max-w-lg bg-white border-l border-slate-200 shadow-xl with a bg-slate-900/20 backdrop` for detailed issue and project information. Use the shared `Drawer`. Prefer issue drawers when users need to inspect or edit issues without leaving their current page.
 - **Dropdowns/Popovers:** Compact, white backgrounds, subtle borders and shadows. Use popovers for lightweight contextual actions, not complex forms.
 - **Confirmation Dialogs:** Use the shared `ConfirmDialog`. Required for destructive actions such as deleting projects, workspaces or issues.
 - Support keyboard navigation, appropriate focus management and accessible dismissal behaviour.

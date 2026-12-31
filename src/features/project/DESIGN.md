@@ -7,9 +7,10 @@
 - **Table:** Colour badge, linked name and description, status badge, key (JetBrains Mono) and member count. Everyone in the workspace can see every project.
 
 ## 2. Project Page (`/projects/:projectId`)
-- **Header:** Large colour badge, name, key tag, status badge and description. `Edit project` and `Delete` need the `project:manage` permission.
-- **Issues:** The project's issues with filters. See `src/features/issue/DESIGN.md`.
-- **Members:** Table with avatar, name, email and project role. `Add member`, `Change role` and `Remove` need `project:manage`. Only people already in the workspace can be added.
+- **Header:** Large colour badge, name, key tag, status badge and description. Right: overlapping member avatars (at most four, then `+N`), `Add member` and a `…` menu with `Edit project` and `Delete`. The button and the menu need the `project:manage` permission.
+- **Views:** `Kanban` and `List` only, as tabs with a `border-brand` underline. `List` is the default; the board is `?view=kanban`, so it survives a reload and can be shared. The issue search and `Filter` button sit on the same row and apply to both views. See `src/features/issue/DESIGN.md`.
+- **New issues:** From `New Issue` in the top bar, which already chooses this project, or `+` on a status. The page has no second primary button for it.
+- **Members Drawer:** Opened from the avatars. Table with avatar, name, email and project role. Icon buttons `Change role` and `Remove` need `project:manage`. Only people already in the workspace can be added.
 - Breadcrumbs: `Projects / {project}`.
 - Show skeletons while loading, `Project not found` for projects outside the active workspace, and `Try again` after a failure.
 

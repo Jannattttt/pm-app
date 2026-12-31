@@ -21,13 +21,18 @@ async function renderRoute(path: string, userId = 'user-demo') {
       <RouterProvider router={router} />
     </AppProviders>,
   )
-  // Project pages also have a table of issues.
-  await screen.findByRole('table', { name: /^Project/ })
+  if (path === '/projects') await screen.findByRole('table', { name: 'Projects' })
+  else await screen.findByRole('heading', { level: 1 })
   return { router, user: userEvent.setup() }
 }
 
 const clickButton = (user: ReturnType<typeof userEvent.setup>, name: string) =>
   user.click(screen.getByRole('button', { name }))
+const openMenu = (user: ReturnType<typeof userEvent.setup>) => clickButton(user, 'Project actions')
+const openMembers = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(await screen.findByRole('button', { name: /^View \d+ project member/ }))
+  await screen.findByRole('table', { name: 'Project members' })
+}
 const findHeading = (name: string) => screen.findByRole('heading', { level: 1, name })
 
 beforeEach(() => {
@@ -59,7 +64,9 @@ describe('ProjectsPage', () => {
     expect(router.state.location.pathname).toMatch(/^\/projects\/.+/)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Data Pipeline' })).toBeVisible()
-    expect(await screen.findByRole('row', { name: /^Alex Rivera/ })).toHaveTextContent('Project Lead')
+    expect(await screen.findByText('No issues in this project yet.')).toBeVisible()
+    await openMembers(user)
+    expect(screen.getByRole('row', { name: /^Alex Rivera/ })).toHaveTextContent('Project Lead')
     const [created] = (await projectService.getProjects('ws-platform')).slice(-1)
     expect(created).toMatchObject({ key: 'DATA', color: 'purple', status: 'planning', memberCount: 1 })
   })
@@ -89,8 +96,9 @@ describe('ProjectsPage', () => {
 
     await user.click(screen.getAllByRole('link', { name: 'Web Client' })[0])
     await findHeading('Web Client')
-    expect(await screen.findByRole('row', { name: /^Taylor Kim/ })).toHaveTextContent('Designer')
-    for (const name of [/Edit/, /Delete/, /Add member/, /Change project role/, /Remove/]) {
+    await openMembers(user)
+    expect(screen.getByRole('row', { name: /^Taylor Kim/ })).toHaveTextContent('Designer')
+    for (const name of [/Project actions/, /Add member/, /Change project role/, /Remove/]) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
     }
   })
@@ -99,6 +107,7 @@ describe('ProjectsPage', () => {
 describe('ProjectPage', () => {
   it('edits the project but not its key', async () => {
     const { user } = await renderRoute('/projects/web-client')
+    await openMenu(user)
     await clickButton(user, 'Edit project')
     expect(screen.getByLabelText('Key')).toHaveAttribute('readonly')
     await user.clear(screen.getByLabelText('Project Name'))
@@ -111,6 +120,7 @@ describe('ProjectPage', () => {
 
   it('changes the status, also on the dashboard', async () => {
     const { router, user } = await renderRoute('/projects/web-client')
+    await openMenu(user)
     await clickButton(user, 'Edit project')
     await user.selectOptions(screen.getByLabelText('Status'), 'Completed')
     await clickButton(user, 'Save changes')
@@ -124,6 +134,7 @@ describe('ProjectPage', () => {
 
   it('deletes the project after confirmation, without showing "not found"', async () => {
     const { router, user } = await renderRoute('/projects/web-client')
+    await openMenu(user)
     await clickButton(user, 'Delete')
     await clickButton(user, 'Delete project')
 
@@ -136,6 +147,7 @@ describe('ProjectPage', () => {
 
   it('adds and removes members', async () => {
     const { user } = await renderRoute('/projects/billing-service')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add member' })).toBeEnabled())
     await clickButton(user, 'Add member')
     const person = screen.getByLabelText('Person')
     await waitFor(() => expect(person).toBeEnabled())
@@ -145,6 +157,8 @@ describe('ProjectPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose a role')
     await user.selectOptions(screen.getByLabelText('Project Role'), 'QA Engineer')
     await clickButton(user, 'Add to project')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await openMembers(user)
     expect(await screen.findByRole('row', { name: /^Taylor Kim/ })).toHaveTextContent('QA Engineer')
 
     await clickButton(user, 'Remove Sam Lee')
@@ -158,6 +172,7 @@ describe('ProjectPage', () => {
 describe('project roles', () => {
   it('lets a project manager change a role in one project only', async () => {
     const { user } = await renderRoute('/projects/web-client', 'user-manager')
+    await openMembers(user)
     await clickButton(user, 'Change project role for Taylor Kim')
     expect(screen.getByRole('button', { name: 'Save role' })).toBeDisabled()
     await user.selectOptions(screen.getByLabelText('Project Role'), 'Project Lead')

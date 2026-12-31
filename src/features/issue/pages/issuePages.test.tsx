@@ -80,12 +80,6 @@ describe('issue lists', () => {
     expect(listedKeys()).toEqual(['API-2', 'BILL-1', 'API-1'])
   })
 
-  it('lists only its own issues on a project page', async () => {
-    await renderRoute('/projects/billing-service')
-    await findTable()
-    expect(listedKeys()).toEqual(['BILL-2', 'BILL-1'])
-  })
-
   it('does not claim there are none while loading', async () => {
     vi.spyOn(issueService, 'getIssues').mockReturnValue(new Promise(() => {}))
     await renderRoute('/issues')
@@ -110,7 +104,6 @@ describe('backlog', () => {
 describe('creating an issue', () => {
   it('starts with the open project and shows the new issue', async () => {
     const { router, user } = await renderRoute('/projects/web-client')
-    await findTable()
     await clickButton(user, 'New Issue')
     const dialog = within(screen.getByRole('dialog', { name: 'New issue' }))
     expect(dialog.getByLabelText('Project')).toHaveDisplayValue('Web Client')
@@ -127,7 +120,7 @@ describe('creating an issue', () => {
     const drawer = await findDrawer('WEB-4')
     expect(drawer.getByRole('heading', { name: 'Show delivery dates' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/projects/web-client')
-    expect(listedKeys()[0]).toBe('WEB-4')
+    expect(screen.getByRole('table', { name: 'Backlog issues' })).toHaveTextContent('WEB-4')
     expect(await getIssue('WEB-4')).toMatchObject({
       status: 'backlog',
       priority: 'medium',
@@ -294,7 +287,6 @@ describe('due dates', () => {
 
   it('can be set when creating an issue', async () => {
     const { user } = await renderRoute('/projects/web-client')
-    await findTable()
     await clickButton(user, 'New Issue')
     const dialog = within(screen.getByRole('dialog', { name: 'New issue' }))
     await user.type(dialog.getByLabelText('Title'), 'Show delivery dates')

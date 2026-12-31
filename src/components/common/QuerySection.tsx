@@ -3,6 +3,8 @@ import { Button } from '../ui/Button.tsx'
 
 interface QuerySectionProps<T> {
   title: string
+  /** Keeps the title for screen readers only, when the page already makes it clear. */
+  isTitleHidden?: boolean
   /** A list query's result, or part of one. `data` is undefined until it has loaded. */
   query: { data: T[] | undefined; isError: boolean; refetch: () => unknown }
   emptyMessage: string
@@ -17,6 +19,7 @@ interface QuerySectionProps<T> {
 /** Titled list with loading, error and empty states. */
 export function QuerySection<T>({
   title,
+  isTitleHidden = false,
   query,
   emptyMessage,
   action,
@@ -49,8 +52,10 @@ export function QuerySection<T>({
   }
 
   return (
-    <section aria-label={title} className="space-y-3">
-      <div className="flex min-h-8 items-center justify-between gap-4">
+    <section aria-label={title} className="relative space-y-3">
+      <div
+        className={isTitleHidden ? 'sr-only' : 'flex min-h-8 items-center justify-between gap-4'}
+      >
         <h2 className="text-sm font-semibold text-slate-900">
           {title}
           {data && <span className="ml-2 font-normal text-slate-400">{data.length}</span>}

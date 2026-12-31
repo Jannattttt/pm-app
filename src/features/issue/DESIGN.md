@@ -20,13 +20,20 @@
 - `project:manage` allows deleting issues.
 
 ## 3. Issue Lists
-- **All Issues (`/issues`), My Issues (`/my-issues`) and project pages** share `IssuesSection`: a table with ID, title, status, priority, type, assignee, due date and project, newest first. Project pages leave out the project.
+- **All Issues (`/issues`) and My Issues (`/my-issues`)** share `IssuesSection`: a table with ID, title, status, priority, type, assignee, due date and project, newest first. Project pages use the views in section 4.
 - **Filters:** Status (including `Open issues`), priority, assignee, project and due date (`Overdue`, `Due in 7 days`, `No due date`), in a wrapping row above the table, two per row on mobile. Leave out a filter when every issue in the list has the same value. `Reset filters` appears once something is changed.
 - **Due dates:** Overdue ones are `text-rose-600` with a `CircleAlert` icon and `Overdue` for screen readers. `Overdue` and `Due in 7 days` only list open issues.
 - **My Issues** starts with open issues only, which matches the count in the sidebar.
 - **Backlog (`/backlog`):** Issues with the Backlog status, most important first. `Move to To Do` needs `issue:create`.
 
-## 4. Issue Drawer
+## 4. Project Views (`IssueGroups`)
+- Both views group a project's issues by status in workflow order, newest first. Each status has a `w-1` bar in its colour, its name, a count and `+` (needs `issue:create`), which opens the New Issue dialog with that status chosen.
+- **List:** A collapsible `bg-slate-50` band and a borderless table per status, with an icon in each column heading. Fixed column widths keep the tables aligned. Statuses without issues are left out. Description shows from 1360px and type from `xl`; below `md`, priority and due date move under the title.
+- **Kanban:** A `--spacing(68)` wide column for every status, scrolling sideways inside the page. Cards show ID, title, two lines of description, priority, type, due date and assignee.
+- **Moving:** Drag a card to another column, or choose a status from the `…` control in either view, which also works with a keyboard or touch. The issue moves at once. If saving fails, it returns and the page says so. Needs `issue:create`.
+- **Search and filters:** Search covers ID, title and description. `Filter` shows the filters from section 3 and counts the active ones.
+
+## 5. Issue Drawer
 - Opens over the current page from any issue title. The open issue is in the address (`?issue=WEB-12`), so every app page can show it and the link can be shared. Signed-out people return to the link after signing in.
 - **Header:** ID, project and close button. **Body:** title and description with `Edit`, then status, priority, type, assignee and due date, then the reporter, dates and `Delete issue`.
 - Status, priority, type and assignee save as soon as another option is chosen. If saving fails, the field returns to the saved value and says so. Title and description have their own form with `Save changes`.
@@ -34,7 +41,7 @@
 - Confirm before deleting, using the shared `ConfirmDialog`, and mention `Canceled` as the alternative.
 - Show skeletons while loading, `Issue not found` for an unknown ID, and `Try again` after a failure.
 
-## 5. New Issue Dialog
-- Opened from `New Issue` in the top bar. The project is already chosen on a project page.
+## 6. New Issue Dialog
+- Opened from `New Issue` in the top bar, or `+` on a status in a project. The project is already chosen on a project page.
 - Starts as a Medium priority Task in the Backlog, unassigned and without a due date. Changing the project clears the assignee.
 - The new issue opens in the drawer over the current page.

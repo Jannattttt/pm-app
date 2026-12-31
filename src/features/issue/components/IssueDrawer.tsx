@@ -1,8 +1,7 @@
-import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ProjectBadge } from '../../../components/common/ProjectBadge.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
-import { Dialog } from '../../../components/ui/Dialog.tsx'
+import { Drawer } from '../../../components/ui/Drawer.tsx'
 import { useIssues } from '../hooks/useIssues.ts'
 import { IssueContent } from './IssueContent.tsx'
 
@@ -12,7 +11,7 @@ interface IssueDrawerProps {
   onClose: () => void
 }
 
-/** Slides in from the right over the current page. */
+/** Shows an issue over the current page. */
 export function IssueDrawer({ workspace, issueKey, onClose }: IssueDrawerProps) {
   const { data: issues, isError, refetch } = useIssues(workspace.id)
   const issue = issues?.find(({ key }) => key === issueKey)
@@ -51,13 +50,12 @@ export function IssueDrawer({ workspace, issueKey, onClose }: IssueDrawerProps) 
   }
 
   return (
-    <Dialog
+    <Drawer
       label={`Issue ${issueKey}`}
+      closeLabel="Close issue"
       onClose={onClose}
-      className="mr-0 ml-auto h-dvh max-h-none w-full max-w-lg translate-x-0 overflow-hidden border-l border-slate-200 bg-white shadow-xl transition-transform duration-200 motion-reduce:transition-none starting:translate-x-full"
-    >
-      <div className="flex h-full flex-col">
-        <div className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200/80 px-4 sm:px-6">
+      header={
+        <>
           <span className="max-w-1/2 shrink-0 truncate font-mono text-xs font-medium text-slate-700">
             {issueKey}
           </span>
@@ -67,17 +65,10 @@ export function IssueDrawer({ workspace, issueKey, onClose }: IssueDrawerProps) 
               <span className="truncate">{issue.project.name}</span>
             </span>
           )}
-          <button
-            type="button"
-            aria-label="Close issue"
-            onClick={onClose}
-            className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
-          >
-            <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6">{content}</div>
-      </div>
-    </Dialog>
+        </>
+      }
+    >
+      {content}
+    </Drawer>
   )
 }

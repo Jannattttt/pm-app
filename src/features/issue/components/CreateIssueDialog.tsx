@@ -19,6 +19,7 @@ import {
   ISSUE_STATUSES,
   ISSUE_TYPE_LABELS,
   ISSUE_TYPES,
+  type IssueStatus,
 } from '../issueOptions.ts'
 import { createIssueSchema, type CreateIssueFormValues } from '../schemas/issueSchemas.ts'
 import { LabelOptions } from './LabelOptions.tsx'
@@ -27,6 +28,7 @@ interface CreateIssueDialogProps {
   workspaceId: string
   /** Chosen at first, such as the project being viewed. */
   defaultProjectId?: string
+  defaultStatus?: IssueStatus
   onClose: () => void
 }
 
@@ -34,6 +36,7 @@ interface CreateIssueDialogProps {
 export function CreateIssueDialog({
   workspaceId,
   defaultProjectId = '',
+  defaultStatus = 'backlog',
   onClose,
 }: CreateIssueDialogProps) {
   const reporterId = useSessionStore((state) => state.session?.user.id)
@@ -54,7 +57,7 @@ export function CreateIssueDialog({
       title: '',
       description: '',
       type: 'task',
-      status: 'backlog',
+      status: defaultStatus,
       priority: 'medium',
       assigneeId: '',
       dueDate: '',

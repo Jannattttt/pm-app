@@ -41,3 +41,12 @@ export function filterIssues(issues: Issue[], filters: IssueFilterValues): Issue
       DUE_DATE_CHECKS[dueDate](issue),
   )
 }
+
+/** Finds issues with the given text in their ID, title or description. */
+export function searchIssues(issues: Issue[], query: string): Issue[] {
+  const text = query.trim().toLowerCase()
+  if (!text) return issues
+  return issues.filter(({ key, title, description }) =>
+    [key, title, description].some((value) => value.toLowerCase().includes(text)),
+  )
+}

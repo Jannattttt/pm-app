@@ -1,53 +1,45 @@
-import { UserPlus } from 'lucide-react'
+import { Pencil, UserMinus } from 'lucide-react'
 import { useState } from 'react'
 import { PersonSummary } from '../../../components/common/PersonSummary.tsx'
 import { QuerySection } from '../../../components/common/QuerySection.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { DataTable } from '../../../components/ui/DataTable.tsx'
+import { Drawer } from '../../../components/ui/Drawer.tsx'
 import { useProjectMembers } from '../hooks/useProjects.ts'
 import { PROJECT_ROLE_LABELS } from '../projectRoles.ts'
 import type { Project, ProjectMember } from '../types.ts'
-import { AddProjectMemberDialog } from './AddProjectMemberDialog.tsx'
 import { ChangeProjectRoleDialog } from './ChangeProjectRoleDialog.tsx'
 import { RemoveProjectMemberDialog } from './RemoveProjectMemberDialog.tsx'
 
-type OpenDialog = { type: 'add' } | { type: 'changeRole' | 'remove'; member: ProjectMember }
-
-interface ProjectMembersSectionProps {
+interface ProjectMembersDrawerProps {
   workspaceId: string
   project: Project
   canManage: boolean
+  onClose: () => void
 }
 
-export function ProjectMembersSection({
+/** Everyone in the project, over the current page. */
+export function ProjectMembersDrawer({
   workspaceId,
   project,
   canManage,
-}: ProjectMembersSectionProps) {
+  onClose,
+}: ProjectMembersDrawerProps) {
   const members = useProjectMembers(workspaceId, project.id)
-  const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null)
+  const [openDialog, setOpenDialog] = useState<{
+    type: 'changeRole' | 'remove'
+    member: ProjectMember
+  } | null>(null)
   const dialogProps = { workspaceId, project, onClose: () => setOpenDialog(null) }
 
   return (
-    <>
-      <QuerySection
-        title="Members"
-        query={members}
-        emptyMessage="Nobody is in this project yet."
-        action={
-          canManage && (
-            <Button
-              variant="outline"
-              size="toolbar"
-              disabled={!members.data}
-              onClick={() => setOpenDialog({ type: 'add' })}
-            >
-              <UserPlus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              Add member
-            </Button>
-          )
-        }
-      >
+    <Drawer
+      label="Project members"
+      closeLabel="Close members"
+      onClose={onClose}
+      header={<span className="truncate text-sm text-slate-600">{project.name}</span>}
+    >
+      <QuerySection title="Members" query={members} emptyMessage="Nobody is in this project yet.">
         {(people) => (
           <DataTable
             label="Project members"
@@ -62,7 +54,7 @@ export function ProjectMembersSection({
                 <td className="px-4 py-2">
                   <PersonSummary person={person} />
                 </td>
-                <td className="px-4 py-2 whitespace-nowrap">{PROJECT_ROLE_LABELS[person.role]}</td>
+                <td className="px-4 py-2">{PROJECT_ROLE_LABELS[person.role]}</td>
                 {canManage && (
                   <td className="px-4 py-2">
                     <div className="flex justify-end gap-2">
@@ -70,18 +62,19 @@ export function ProjectMembersSection({
                         variant="outline"
                         size="toolbar"
                         aria-label={`Change project role for ${person.fullName}`}
-                        className="whitespace-nowrap"
+                        title="Change role"
                         onClick={() => setOpenDialog({ type: 'changeRole', member: person })}
                       >
-                        Change role
+                        <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </Button>
                       <Button
                         variant="outline"
                         size="toolbar"
                         aria-label={`Remove ${person.fullName}`}
+                        title="Remove"
                         onClick={() => setOpenDialog({ type: 'remove', member: person })}
                       >
-                        Remove
+                        <UserMinus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </Button>
                     </div>
                   </td>
@@ -91,15 +84,12 @@ export function ProjectMembersSection({
           </DataTable>
         )}
       </QuerySection>
-      {canManage && openDialog?.type === 'add' && members.data && (
-        <AddProjectMemberDialog {...dialogProps} currentMembers={members.data} />
-      )}
       {canManage && openDialog?.type === 'changeRole' && (
         <ChangeProjectRoleDialog {...dialogProps} member={openDialog.member} />
       )}
       {canManage && openDialog?.type === 'remove' && (
         <RemoveProjectMemberDialog {...dialogProps} member={openDialog.member} />
       )}
-    </>
+    </Drawer>
   )
 }
