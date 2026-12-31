@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ProjectBadge } from '../../../components/common/ProjectBadge.tsx'
 import { DataTable } from '../../../components/ui/DataTable.tsx'
@@ -7,14 +6,8 @@ import type { Issue } from '../types.ts'
 import { IssuePriorityBadge, IssueStatusBadge, IssueTypeLabel } from './IssueBadges.tsx'
 import { IssueDueDate } from './IssueDueDate.tsx'
 
-interface IssueTableProps {
-  issues: Issue[]
-  showProject?: boolean
-  /** Adds a last column with an action for each issue. */
-  renderAction?: (issue: Issue) => ReactNode
-}
-
-export function IssueTable({ issues, showProject = true, renderAction }: IssueTableProps) {
+/** Issues in one flat table, for search results. */
+export function IssueTable({ issues }: { issues: Issue[] }) {
   const { linkTo } = useIssueLink()
 
   return (
@@ -28,8 +21,7 @@ export function IssueTable({ issues, showProject = true, renderAction }: IssueTa
         'Type',
         'Assignee',
         'Due date',
-        ...(showProject ? ['Project'] : []),
-        ...(renderAction ? [<span className="sr-only">Actions</span>] : []),
+        'Project',
       ]}
     >
       {issues.map((issue) => (
@@ -60,15 +52,12 @@ export function IssueTable({ issues, showProject = true, renderAction }: IssueTa
           <td className="px-4 py-2 whitespace-nowrap">
             <IssueDueDate issue={issue} />
           </td>
-          {showProject && (
-            <td className="px-4 py-2">
-              <span className="flex items-center gap-2 whitespace-nowrap">
-                <ProjectBadge project={issue.project} />
-                {issue.project.name}
-              </span>
-            </td>
-          )}
-          {renderAction && <td className="px-4 py-2 text-right">{renderAction(issue)}</td>}
+          <td className="px-4 py-2">
+            <span className="flex items-center gap-2 whitespace-nowrap">
+              <ProjectBadge project={issue.project} />
+              {issue.project.name}
+            </span>
+          </td>
         </tr>
       ))}
     </DataTable>

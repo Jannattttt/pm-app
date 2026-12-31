@@ -29,11 +29,12 @@ async function renderRoute(path: string, userId = 'user-demo') {
 
 type User = ReturnType<typeof userEvent.setup>
 
-const findTable = () => screen.findByRole('table', { name: 'Issues' })
+const findTable = async () => (await screen.findAllByRole('table', { name: / issues$/ }))[0]
+/** In the order shown, which starts with the first status in the workflow. */
 const listedKeys = () =>
-  within(screen.getByRole('table', { name: 'Issues' }))
-    .getAllByRole('row')
-    .slice(1)
+  screen
+    .getAllByRole('table', { name: / issues$/ })
+    .flatMap((table) => within(table).getAllByRole('row').slice(1))
     .map((row) => within(row).getAllByRole('cell')[0].textContent)
 const clickButton = (user: User, name: string) => user.click(screen.getByRole('button', { name }))
 const findDrawer = async (key: string) =>
@@ -72,12 +73,12 @@ describe('issue lists', () => {
   it('shows my open issues first, matching the sidebar count', async () => {
     const { user } = await renderRoute('/my-issues')
     await findTable()
-    expect(listedKeys()).toEqual(['API-2', 'BILL-1'])
+    expect(listedKeys()).toEqual(['BILL-1', 'API-2'])
     expect(screen.getByRole('link', { name: /^My Issues ?2/ })).toBeVisible()
     expect(screen.queryByLabelText('Filter by assignee')).not.toBeInTheDocument()
 
     await user.selectOptions(screen.getByLabelText('Filter by status'), 'All statuses')
-    expect(listedKeys()).toEqual(['API-2', 'BILL-1', 'API-1'])
+    expect(listedKeys()).toEqual(['BILL-1', 'API-2', 'API-1'])
   })
 
   it('does not claim there are none while loading', async () => {
@@ -88,13 +89,36 @@ describe('issue lists', () => {
   })
 })
 
+describe('grouped lists', () => {
+  it('groups all issues by status, names their project and moves them', async () => {
+    const { user } = await renderRoute('/issues')
+    const toDo = await screen.findByRole('table', { name: 'To Do issues' })
+    expect(within(toDo).getByRole('row', { name: /^WEB-2/ })).toHaveTextContent('Web Client')
+    await user.selectOptions(screen.getByLabelText('Move WEB-2 to another status'), 'Done')
+    expect(await screen.findByText('WEB-2 was moved to Done.')).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Done issues' })).toHaveTextContent('WEB-2')
+
+    await clickButton(user, 'Add an issue to In Review')
+    const dialog = within(screen.getByRole('dialog', { name: 'New issue' }))
+    expect(dialog.getByLabelText('Status')).toHaveDisplayValue('In Review')
+    expect(dialog.getByLabelText('Project')).toHaveValue('')
+  })
+
+  it('does not offer to add issues to my list, where they would not appear', async () => {
+    await renderRoute('/my-issues')
+    await findTable()
+    expect(screen.queryByRole('button', { name: /^Add an issue/ })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Move API-2 to another status')).toBeEnabled()
+  })
+})
+
 describe('backlog', () => {
   it('lists the most important issues first and moves one to To Do', async () => {
     const { user } = await renderRoute('/backlog')
     await findTable()
     expect(listedKeys()).toEqual(['BILL-2', 'WEB-3', 'API-4'])
 
-    await clickButton(user, 'Move WEB-3 to To Do')
+    await user.selectOptions(screen.getByLabelText('Move WEB-3 to another status'), 'To Do')
     expect(await screen.findByText('WEB-3 was moved to To Do.')).toBeVisible()
     expect(listedKeys()).toEqual(['BILL-2', 'API-4'])
     expect((await getIssue('WEB-3'))?.status).toBe('todo')
@@ -239,7 +263,7 @@ describe('issue drawer', () => {
     expect(await drawer.findByText('Unassigned')).toBeVisible()
     expect(drawer.queryByRole('combobox')).not.toBeInTheDocument()
     expect(drawer.getAllByRole('button')).toHaveLength(1)
-    expect(screen.queryByRole('button', { name: /Move/ })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/^Move/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'New Issue' })).not.toBeInTheDocument()
   })
 
@@ -271,16 +295,16 @@ describe('due dates', () => {
   it('marks open issues as overdue from the day after', async () => {
     setToday('2026-12-31')
     const { user } = await renderRoute('/issues')
-    const table = within(await findTable())
+    await findTable()
     // API-1 was due earlier but is done, and API-3 is due today.
-    expect(table.getAllByText('Overdue:')).toHaveLength(1)
-    expect(table.getByRole('row', { name: /^API-2 .*Overdue: ?Dec 29, 2026/ })).toBeVisible()
+    expect(screen.getAllByRole('row', { name: /Overdue:/ })).toHaveLength(1)
+    expect(screen.getByRole('row', { name: /^API-2 .*Overdue: ?Dec 29, 2026/ })).toBeVisible()
 
     const filter = screen.getByLabelText('Filter by due date')
     await user.selectOptions(filter, 'Overdue')
     expect(listedKeys()).toEqual(['API-2'])
     await user.selectOptions(filter, 'Due in 7 days')
-    expect(listedKeys()).toEqual(['API-3', 'BILL-1'])
+    expect(listedKeys()).toEqual(['BILL-1', 'API-3'])
     await user.selectOptions(filter, 'No due date')
     expect(listedKeys()).toEqual(['WEB-3', 'BILL-2', 'API-4', 'WEB-1'])
   })

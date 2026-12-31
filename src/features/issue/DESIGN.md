@@ -20,14 +20,14 @@
 - `project:manage` allows deleting issues.
 
 ## 3. Issue Lists
-- **All Issues (`/issues`) and My Issues (`/my-issues`)** share `IssuesSection`: a table with ID, title, status, priority, type, assignee, due date and project, newest first. Project pages use the views in section 4.
+- **All Issues (`/issues`) and My Issues (`/my-issues`)** share `IssuesSection`, and with the Backlog and project pages the grouped list in section 4. They add a project column, which moves under the title below 1180px, in place of the description.
 - **Filters:** Status (including `Open issues`), priority, assignee, project and due date (`Overdue`, `Due in 7 days`, `No due date`), in a wrapping row above the table, two per row on mobile. Leave out a filter when every issue in the list has the same value. `Reset filters` appears once something is changed.
 - **Due dates:** Overdue ones are `text-rose-600` with a `CircleAlert` icon and `Overdue` for screen readers. `Overdue` and `Due in 7 days` only list open issues.
-- **My Issues** starts with open issues only, which matches the count in the sidebar.
-- **Backlog (`/backlog`):** Issues with the Backlog status, most important first. `Move to To Do` needs `issue:create`.
+- **My Issues** starts with open issues only, which matches the count in the sidebar. It has no `+`, because a new issue starts unassigned and would not appear in the list.
+- **Backlog (`/backlog`):** One group with the Backlog status, most important first. A moved issue leaves the page, so the confirmation is visible.
 
-## 4. Project Views (`IssueGroups`)
-- Both views group a project's issues by status in workflow order, newest first. Each status has a `w-1` bar in its colour, its name, a count and `+` (needs `issue:create`), which opens the New Issue dialog with that status chosen.
+## 4. Grouped List and Kanban (`IssueGroups`)
+- Project pages offer both views; other pages only the list. Both group issues by status in workflow order, newest first. Each status has a `w-1` bar in its colour, its name, a count and `+` (needs `issue:create`), which opens the New Issue dialog with that status chosen.
 - **List:** A collapsible `bg-slate-50` band and a borderless table per status, with an icon in each column heading. Fixed column widths keep the tables aligned. Statuses without issues are left out. Description shows from 1360px and type from `xl`; below `md`, priority and due date move under the title.
 - **Kanban:** A `--spacing(68)` wide column for every status, scrolling sideways inside the page. Cards show ID, title, two lines of description, priority, type, due date and assignee.
 - **Moving:** Drag a card to another column, or choose a status from the `…` control in either view, which also works with a keyboard or touch. The issue moves at once. If saving fails, it returns and the page says so. Needs `issue:create`.

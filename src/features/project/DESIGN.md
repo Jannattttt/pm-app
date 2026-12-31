@@ -4,7 +4,7 @@
 
 ## 1. Projects Page (`/projects`)
 - **Header:** Page title (`Projects`) + subtitle. Right: primary `New project` button (Lucide `Plus`), only with the `project:create` permission.
-- **Table:** Colour badge, linked name and description, status badge, key (JetBrains Mono) and member count. Everyone in the workspace can see every project.
+- **Grouped List:** One group per project status, in the order of section 4, with key (JetBrains Mono), colour badge and linked name, description (from `md`) and member count. `+` on a group needs `project:create` and opens the New Project dialog with that status chosen. Everyone in the workspace can see every project.
 
 ## 2. Project Page (`/projects/:projectId`)
 - **Header:** Large colour badge, name, key tag, status badge and description. Right: overlapping member avatars (at most four, then `+N`), `Add member` and a `…` menu with `Edit project` and `Delete`. The button and the menu need the `project:manage` permission.

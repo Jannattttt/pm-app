@@ -6,7 +6,7 @@ import { FormField } from '../../../components/ui/FormField.tsx'
 import { Input } from '../../../components/ui/Input.tsx'
 import { Select } from '../../../components/ui/Select.tsx'
 import { PROJECT_COLOR_CLASSES, PROJECT_COLORS } from '../../../lib/projectColors.ts'
-import { PROJECT_STATUS_DISPLAY, PROJECT_STATUSES } from '../projectStatuses.ts'
+import { PROJECT_STATUS_DISPLAY, PROJECT_STATUSES, type ProjectStatus } from '../projectStatuses.ts'
 import { projectSchema, type ProjectFormValues } from '../schemas/projectSchemas.ts'
 import { ProjectError, type ProjectErrorCode } from '../services/projectError.ts'
 import type { Project } from '../types.ts'
@@ -16,6 +16,8 @@ interface ProjectFormDialogProps {
   submitLabel: string
   /** The project to edit. Omit to create one. */
   project?: Project
+  /** The status of a new project at first. */
+  defaultStatus?: ProjectStatus
   isPending: boolean
   error: Error | null
   onClearError: () => void
@@ -27,6 +29,7 @@ export function ProjectFormDialog({
   title,
   submitLabel,
   project,
+  defaultStatus = 'planning',
   isPending,
   error,
   onClearError,
@@ -44,7 +47,7 @@ export function ProjectFormDialog({
       key: project?.key ?? '',
       description: project?.description ?? '',
       color: project?.color ?? 'indigo',
-      status: project?.status ?? 'planning',
+      status: project?.status ?? defaultStatus,
     },
   })
 

@@ -4,13 +4,15 @@ import { QuerySection } from '../../../components/common/QuerySection.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { useAccess } from '../../access/hooks/useAccess.ts'
 import { CreateProjectDialog } from '../components/CreateProjectDialog.tsx'
-import { ProjectTable } from '../components/ProjectTable.tsx'
+import { ProjectGroupList } from '../components/ProjectGroupList.tsx'
 import { useProjects } from '../hooks/useProjects.ts'
+import type { ProjectStatus } from '../projectStatuses.ts'
 
 export function ProjectsPage() {
   const { can, activeMembership } = useAccess()
   const { workspace } = activeMembership
-  const [isCreating, setIsCreating] = useState(false)
+  /** The status of the project being created. */
+  const [newProjectStatus, setNewProjectStatus] = useState<ProjectStatus | null>(null)
   const canCreate = can('project:create')
 
   return (
@@ -21,7 +23,7 @@ export function ProjectsPage() {
           <p className="text-sm text-slate-600">Everything {workspace.name} is working on.</p>
         </div>
         {canCreate && (
-          <Button size="toolbar" onClick={() => setIsCreating(true)}>
+          <Button size="toolbar" onClick={() => setNewProjectStatus('planning')}>
             <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             New project
           </Button>
@@ -36,10 +38,19 @@ export function ProjectsPage() {
             : 'No projects yet.'
         }
       >
-        {(projects) => <ProjectTable projects={projects} />}
+        {(projects) => (
+          <ProjectGroupList
+            projects={projects}
+            onCreateProject={canCreate ? setNewProjectStatus : undefined}
+          />
+        )}
       </QuerySection>
-      {canCreate && isCreating && (
-        <CreateProjectDialog workspaceId={workspace.id} onClose={() => setIsCreating(false)} />
+      {canCreate && newProjectStatus && (
+        <CreateProjectDialog
+          workspaceId={workspace.id}
+          defaultStatus={newProjectStatus}
+          onClose={() => setNewProjectStatus(null)}
+        />
       )}
     </div>
   )

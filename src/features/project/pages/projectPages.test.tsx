@@ -21,7 +21,7 @@ async function renderRoute(path: string, userId = 'user-demo') {
       <RouterProvider router={router} />
     </AppProviders>,
   )
-  if (path === '/projects') await screen.findByRole('table', { name: 'Projects' })
+  if (path === '/projects') await screen.findAllByRole('table', { name: / projects$/ })
   else await screen.findByRole('heading', { level: 1 })
   return { router, user: userEvent.setup() }
 }
@@ -44,8 +44,9 @@ afterEach(() => vi.restoreAllMocks())
 describe('ProjectsPage', () => {
   it('lists projects and links to them', async () => {
     const { user } = await renderRoute('/projects')
-    const row = screen.getByRole('row', { name: /^Billing Service/ })
-    expect(row).toHaveTextContent('On HoldBILL2')
+    const onHold = screen.getByRole('table', { name: 'On Hold projects' })
+    const row = within(onHold).getByRole('row', { name: /Billing Service/ })
+    expect(row).toHaveTextContent(/^BILL.*2$/)
 
     await user.click(within(row).getByRole('link', { name: 'Billing Service' }))
     expect(await findHeading('Billing Service')).toBeVisible()
@@ -69,6 +70,12 @@ describe('ProjectsPage', () => {
     expect(screen.getByRole('row', { name: /^Alex Rivera/ })).toHaveTextContent('Project Lead')
     const [created] = (await projectService.getProjects('ws-platform')).slice(-1)
     expect(created).toMatchObject({ key: 'DATA', color: 'purple', status: 'planning', memberCount: 1 })
+  })
+
+  it('starts a project with the status of its group', async () => {
+    const { user } = await renderRoute('/projects')
+    await clickButton(user, 'Add a project to On Hold')
+    expect(screen.getByLabelText('Status')).toHaveDisplayValue('On Hold')
   })
 
   it('validates the form and reports a taken name or key', async () => {

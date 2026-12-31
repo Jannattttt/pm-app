@@ -67,6 +67,7 @@
 - **Headers:** `h-10 bg-slate-50 text-xs font-medium text-slate-500`.
 - **Rows:** `h-11` or `h-12`, `border-b border-slate-200/80`, `hover:bg-slate-50`.
 - **Cells:** `text-sm text-slate-600`. Maintain consistent padding and alignment.
+- **Grouped Lists:** Project and issue lists use the shared `GroupTable`: one collapsible group per status with a `bg-slate-50 rounded-md h-10` band (chevron, `w-1` bar in the status colour, name, count and `+`), then a borderless table with an icon in each heading. Fixed column widths keep the groups aligned. Leave out empty groups. Use the bordered `DataTable` for people, roles and search results.
 - Avoid unnecessary vertical borders. Keep issue titles prominent and secondary information muted.
 - Maintain consistent presentation of issue IDs, priorities, statuses and dates.
 - Lists should follow the same spacing, typography and interaction standards as tables.
