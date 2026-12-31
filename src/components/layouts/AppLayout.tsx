@@ -52,7 +52,7 @@ export function AppLayout({
           unreadCount={unreadCount}
           onOpenMobileSidebar={() => setDrawerLocationKey(location.key)}
         />
-        <main className="flex-1 overflow-y-auto bg-white">
+        <main className="density-compact relative flex-1 overflow-y-auto bg-white">
           <Outlet />
         </main>
       </div>

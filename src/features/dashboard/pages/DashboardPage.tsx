@@ -78,7 +78,7 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] p-4 md:p-5 lg:p-6">
+    <div className="density-dashboard mx-auto max-w-[1440px] p-4 md:p-5 lg:p-6">
       {renderContent()}
       {isCreatingProject && (
         <CreateProjectDialog

@@ -21,6 +21,7 @@
 
 ## 2. Spacing & Layout
 - Follow Tailwind's spacing scale consistently: `gap-1` for tight elements, `gap-2` for related elements, `gap-3` for component spacing, `gap-4` to `gap-6` for sections, and `gap-8` for major page sections.
+- **Compact Desktop Scale:** From `lg`, the main canvas and all dialogs and drawers are about 10% smaller through the `density-compact` utility in `src/styles/`, which changes Tailwind's spacing and text variables: `text-2xl` 21px, `text-lg` 16px, `text-sm` 13px, `text-xs` 11px and `h-9` about 32px. The dashboard is 5% larger than that through `density-dashboard`. The sidebar, top bar, tablet and mobile keep the default sizes. Keep using the normal classes listed here, and avoid fixed values such as `h-[36px]`, which do not scale.
 - Page Padding: Desktop `p-6`, Tablet `p-5`, Mobile `p-4`.
 - Maintain consistent spacing, alignment and content hierarchy across pages.
 - Avoid cramped layouts, excessive whitespace and unnecessary decorative elements.

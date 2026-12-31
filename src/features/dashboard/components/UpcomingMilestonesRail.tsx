@@ -45,10 +45,10 @@ export function UpcomingMilestonesRail({ upcoming }: { upcoming: UpcomingDay | n
                   />
                   <div className="min-w-0 space-y-0.5">
                     <p className="text-xs font-semibold text-slate-900">{title}</p>
-                    <p className="font-mono text-[11px] text-slate-500">
+                    <p className="font-mono text-[11px] lg:text-[11.5px] text-slate-500">
                       {startTime} – {endTime}
                     </p>
-                    <p className="flex items-center gap-1 text-[11px] text-slate-500">
+                    <p className="flex items-center gap-1 text-[11px] lg:text-[11.5px] text-slate-500">
                       <LocationIcon
                         className="h-3 w-3 shrink-0 text-slate-400"
                         strokeWidth={1.75}

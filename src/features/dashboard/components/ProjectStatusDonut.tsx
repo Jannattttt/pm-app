@@ -18,8 +18,8 @@ export function ProjectStatusDonut({ statuses }: { statuses: ProjectStatusCount[
         <Pie
           data={slices}
           dataKey="value"
-          innerRadius={52}
-          outerRadius={72}
+          innerRadius="72%"
+          outerRadius="100%"
           // A single status fills the whole ring.
           paddingAngle={slices.length > 1 ? 3 : 0}
           startAngle={90}

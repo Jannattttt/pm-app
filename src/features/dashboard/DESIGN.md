@@ -16,7 +16,8 @@
   - `types/dashboard.types.ts` & `services/dashboardService.ts` — Typed interfaces and decoupled mock data.
 
 ## 2. Master Spatial Grid (`DashboardPage.tsx`)
-- **Outer Container:** `p-4 md:p-5 lg:p-6 max-w-[1440px] mx-auto`
+- **Outer Container:** `density-dashboard p-4 md:p-5 lg:p-6 max-w-[1440px] mx-auto`
+- **Desktop Scale:** From `lg`, the dashboard is 5% larger than other pages through `density-dashboard` in `src/styles/`. Fixed sizes follow with an `lg:` step: `text-[11px]` becomes 11.5px, `text-[10px]` 10.5px, `text-[9px]` 9.5px and the bar chart 210px.
 - **Asymmetric Two-Zone Layout:** `grid grid-cols-1 xl:grid-cols-12 gap-6 items-start`
   - **Left Primary Zone (`xl:col-span-8 space-y-6`):** Contains Header, 4-card KPI Strip, 2-column Analytics Row, and Recent Projects Row.
   - **Right Secondary Rail (`xl:col-span-4 space-y-6`):** Stacked vertical rail containing **Recent Activity** on top and **Upcoming** schedule/milestones below.
@@ -50,14 +51,14 @@
   - Container: `rounded-xl border border-slate-200 bg-white p-5 shadow-sm`
   - Header: Left title (`Project Progress`, `text-sm font-semibold text-slate-900`) + subtitle (`Overview of all projects and their current status`, `text-xs text-slate-500`); right compact scope dropdown (`Overview ▾`, `h-7 px-2.5 text-xs border border-slate-200 rounded-md`).
   - Body (`grid grid-cols-1 sm:grid-cols-12 items-center gap-4 mt-4`):
-    - **Left (`sm:col-span-5`):** Recharts `<PieChart>` donut (`innerRadius={52} outerRadius={72} paddingAngle={3}`) with centered overlay (`12` bold tabular number + `Total Projects` in `text-[11px] text-slate-400`).
+    - **Left (`sm:col-span-5`):** Recharts `<PieChart>` donut (`innerRadius="72%" outerRadius="100%" paddingAngle={3}`, so it scales with its box) with centered overlay (`12` bold tabular number + `Total Projects` in `text-[11px] text-slate-400`).
     - **Right (`sm:col-span-7 space-y-2.5`):** 4 aligned breakdown rows (`In Progress` `#1D63ED`, `Completed` `#10b981`, `On Hold` `#f59e0b`, `Planning` `#94a3b8`). Each row displays: 6px colored dot + status label (`text-xs text-slate-600 flex-1`) + raw count (`text-xs font-semibold text-slate-900 tabular-nums w-6 text-right`) + percentage (`text-xs text-slate-400 tabular-nums w-9 text-right`).
 - **2. Right Card — Weekly Activity (`WeeklyActivityCard.tsx`):**
   - Container: `rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between`
   - Header: Lucide `Activity` icon (`w-4 h-4 text-slate-500`) + `Weekly Activity` (`text-sm font-semibold text-slate-900`).
-  - Chart: Recharts `<BarChart>` (`Mon` through `Sun`) inside `<ResponsiveContainer width="100%" height={200}>`.
+  - Chart: Recharts `<BarChart>` (`Mon` through `Sun`) inside `<ResponsiveContainer width="100%" height="100%">` in a `h-50 lg:h-[210px]` box.
     - Bars: `radius={[4, 4, 0, 0]}`, max bar width `18px`. Default days use muted cobalt/slate (`#93C5FD` / `#BFDBFE`), while the peak/active day highlights in `#1D63ED` (Electric Cobalt).
-    - Grid & Axes: Horizontal dashed gridlines (`#e2e8f0`), `axisLine={false}`, `tickLine={false}`, `11px` `#64748b` labels.
+    - Grid & Axes: Horizontal dashed gridlines (`#e2e8f0`), `axisLine={false}`, `tickLine={false}`, `11.5px` `#64748b` labels.
 
 ### D. Recent Projects Row (`RecentProjectsRow.tsx`)
 - **Container:** `rounded-xl border border-slate-200 bg-white p-5 shadow-sm`

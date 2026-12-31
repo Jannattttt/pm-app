@@ -36,9 +36,13 @@ export function WeeklyActivityCard({ activity }: { activity: DailyActivity[] }) 
       {hasActivity ? (
         <>
           <div aria-hidden="true">
-            <Suspense fallback={<div className="h-50 animate-pulse rounded-md bg-slate-100" />}>
-              <WeeklyActivityChart bars={bars} />
-            </Suspense>
+            <div className="h-50 lg:h-[210px]">
+              <Suspense
+                fallback={<div className="h-full animate-pulse rounded-md bg-slate-100" />}
+              >
+                <WeeklyActivityChart bars={bars} />
+              </Suspense>
+            </div>
           </div>
           {/* The same numbers for screen readers. */}
           <div className="sr-only">

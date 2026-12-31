@@ -54,7 +54,7 @@ export function ProjectProgressCard({
           <div className="relative mx-auto h-36 w-36">
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-2xl font-bold text-slate-900 tabular-nums">{total}</span>
-              <span className="text-[11px] text-slate-400">Total Projects</span>
+              <span className="text-[11px] lg:text-[11.5px] text-slate-400">Total Projects</span>
             </div>
             <div aria-hidden="true" className="relative h-full">
               <Suspense fallback={null}>

@@ -41,14 +41,14 @@ export function RecentActivityRail({ activity }: { activity: ActivityItem[] }) {
                   <p className="truncate text-xs font-semibold text-slate-900">{title}</p>
                   <Link
                     to={linkTo(issueKey)}
-                    className="block truncate rounded-sm text-[11px] text-slate-500 hover:text-brand hover:underline focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none"
+                    className="block truncate rounded-sm text-[11px] lg:text-[11.5px] text-slate-500 hover:text-brand hover:underline focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none"
                   >
                     {issueKey}: {issueTitle}
                   </Link>
                 </div>
                 <time
                   dateTime={occurredAt}
-                  className="shrink-0 text-[11px] text-slate-400 tabular-nums"
+                  className="shrink-0 text-[11px] lg:text-[11.5px] text-slate-400 tabular-nums"
                 >
                   {formatTimeAgo(occurredAt)}
                 </time>

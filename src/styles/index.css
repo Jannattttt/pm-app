@@ -9,10 +9,40 @@
   --color-brand-active: #1241A1;
 }
 
+/*
+ * About 10% smaller spacing and text on desktop, for everything inside the element. Used by the
+ * main canvas and dialogs. The sidebar, top bar and smaller screens keep the default sizes.
+ */
+@utility density-compact {
+  @variant lg {
+    --spacing: 0.225rem;
+    --text-xs: 0.6875rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.875rem;
+    --text-lg: 1rem;
+    --text-xl: 1.125rem;
+    --text-2xl: 1.3125rem;
+  }
+}
+
+/* 5% larger than `density-compact`, for the dashboard. */
+@utility density-dashboard {
+  @variant lg {
+    --spacing: 0.23625rem;
+    --text-xs: 0.71875rem;
+    --text-sm: 0.84375rem;
+    --text-base: 0.90625rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.1875rem;
+    --text-2xl: 1.375rem;
+  }
+}
+
 /* Narrow scrollbar for compact panels such as the sidebar. */
 @utility scrollbar-slim {
   &::-webkit-scrollbar {
     width: 6px;
+    height: 6px;
   }
 
   &::-webkit-scrollbar-thumb {

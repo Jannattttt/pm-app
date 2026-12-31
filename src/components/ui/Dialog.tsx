@@ -33,7 +33,7 @@ export function Dialog({ label, onClose, className, children }: DialogProps) {
         // The content covers the dialog box, so a direct hit can only be the backdrop.
         if (event.target === event.currentTarget) onClose()
       }}
-      className={`backdrop:bg-slate-900/20 focus:outline-none ${className}`}
+      className={`density-compact backdrop:bg-slate-900/20 focus:outline-none ${className}`}
     >
       {children}
     </dialog>

@@ -8,7 +8,7 @@ import type { RecentProject } from '../types/dashboard.types.ts'
 const VISIBLE_MEMBERS = 3
 
 const AVATAR_CLASSES =
-  'flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[9px] font-semibold text-slate-700 ring-1 ring-white'
+  'flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[9px] lg:text-[9.5px] font-semibold text-slate-700 ring-1 ring-white'
 
 const MENU_ITEM_CLASSES =
   'block w-full rounded-md px-2 py-1.5 text-left text-xs text-slate-600 transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none'
@@ -21,7 +21,7 @@ export function ProjectMiniCard({ project }: { project: RecentProject }) {
   return (
     <li className="relative flex min-w-0 cursor-pointer flex-col justify-between gap-3 rounded-lg border border-slate-200/80 bg-[#F8F9FB] p-3 transition-colors hover:border-slate-300 hover:bg-white">
       <div className="flex h-20 flex-col justify-between rounded-md border border-slate-200/60 bg-white p-2">
-        <span className="font-mono text-[10px] text-slate-400">{project.key}</span>
+        <span className="font-mono text-[10px] lg:text-[10.5px] text-slate-400">{project.key}</span>
         <progress
           aria-label={`${name}: ${completedIssues} of ${totalIssues} issues completed`}
           value={completedIssues}
@@ -52,7 +52,7 @@ export function ProjectMiniCard({ project }: { project: RecentProject }) {
           >
             {name}
           </Link>
-          <p className="truncate text-[11px] text-slate-500">
+          <p className="truncate text-[11px] lg:text-[11.5px] text-slate-500">
             {project.description || 'No description'}
           </p>
         </div>
