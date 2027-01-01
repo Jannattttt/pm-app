@@ -1,4 +1,5 @@
 import type { ProjectColor } from '../../../lib/projectColors.ts'
+import type { Issue } from '../../issue/types.ts'
 import type { ProjectStatus } from '../../project/projectStatuses.ts'
 
 /** Which projects Project Progress covers. */
@@ -52,23 +53,14 @@ export interface ActivityItem {
   occurredAt: string
 }
 
-export type MilestoneKind = 'planning' | 'meeting' | 'release'
+export type UpcomingIssue = Pick<Issue, 'id' | 'key' | 'title' | 'project'>
 
-export interface Milestone {
-  id: string
-  kind: MilestoneKind
-  title: string
-  /** 24-hour times on the milestone's date, such as 09:30. */
-  startTime: string
-  endTime: string
-  location: string
-}
-
-/** The next day that has milestones. */
+/** A day on which open issues are due. */
 export interface UpcomingDay {
   /** Calendar date, such as 2026-12-30. */
   date: string
-  milestones: Milestone[]
+  /** Most important first. */
+  issues: UpcomingIssue[]
 }
 
 export interface DashboardData {
@@ -80,8 +72,8 @@ export interface DashboardData {
   recentProjects: RecentProject[]
   /** Latest first, up to the selected date. */
   recentActivity: ActivityItem[]
-  /** On or after the selected date. */
-  upcoming: UpcomingDay | null
+  /** The next issues due in the two weeks from the selected date, earliest day first. */
+  upcoming: UpcomingDay[]
 }
 
 export interface DashboardRequest {

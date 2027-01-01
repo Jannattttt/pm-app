@@ -1,4 +1,5 @@
 import { isActiveInvitation, readMockAccessData } from '../../access/services/mockAccessData.ts'
+import { ISSUE_PRIORITIES, isOpenStatus } from '../../issue/issueOptions.ts'
 import { issueService } from '../../issue/services/issueService.ts'
 import type { Issue } from '../../issue/types.ts'
 import { readMockProjects, type ProjectRecord } from '../../project/services/mockProjectData.ts'
@@ -13,7 +14,7 @@ import type {
   RecentProject,
   UpcomingDay,
 } from '../types/dashboard.types.ts'
-import { getMockCommitCount, getMockMilestones } from './mockDashboardData.ts'
+import { getMockCommitCount } from './mockDashboardData.ts'
 
 /** The contract the UI depends on. A backend-based implementation can replace the mock below. */
 export interface DashboardService {
@@ -22,7 +23,8 @@ export interface DashboardService {
 
 const VISIBLE_PROJECTS = 4
 const VISIBLE_ACTIVITY = 5
-const DAYS_TO_SEARCH_FOR_MILESTONES = 14
+const VISIBLE_UPCOMING = 4
+const UPCOMING_DAYS = 14
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 /** In the order the breakdown lists them. */
@@ -111,13 +113,25 @@ function getKpis(workspaceId: string, projects: RecentProject[], issues: Issue[]
   ]
 }
 
-function getUpcoming(workspaceId: string, selectedDate: string): UpcomingDay | null {
-  for (let offset = 0; offset < DAYS_TO_SEARCH_FOR_MILESTONES; offset++) {
-    const date = addDays(selectedDate, offset)
-    const milestones = getMockMilestones(workspaceId, date)
-    if (milestones.length > 0) return { date, milestones }
-  }
-  return null
+function getUpcoming(issues: Issue[], selectedDate: string): UpcomingDay[] {
+  const endDate = addDays(selectedDate, UPCOMING_DAYS)
+  const upcoming = issues
+    .flatMap(({ id, key, title, project, status, priority, dueDate }) =>
+      dueDate !== null && dueDate >= selectedDate && dueDate < endDate && isOpenStatus(status)
+        ? [{ dueDate, priority, issue: { id, key, title, project } }]
+        : [],
+    )
+    .sort(
+      (a, b) =>
+        a.dueDate.localeCompare(b.dueDate) ||
+        ISSUE_PRIORITIES.indexOf(a.priority) - ISSUE_PRIORITIES.indexOf(b.priority),
+    )
+    .slice(0, VISIBLE_UPCOMING)
+
+  return [...new Set(upcoming.map(({ dueDate }) => dueDate))].map((date) => ({
+    date,
+    issues: upcoming.filter(({ dueDate }) => dueDate === date).map(({ issue }) => issue),
+  }))
 }
 
 /** Uses the app's other mock data, so the dashboard agrees with the rest of the app. */
@@ -164,7 +178,7 @@ export const dashboardService: DashboardService = {
       recentActivity: activity
         .filter((item) => activityDate(item) <= selectedDate)
         .slice(0, VISIBLE_ACTIVITY),
-      upcoming: getUpcoming(workspaceId, selectedDate),
+      upcoming: getUpcoming(issues, selectedDate),
     }
   },
 }

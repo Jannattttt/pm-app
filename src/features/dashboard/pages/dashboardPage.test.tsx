@@ -8,6 +8,7 @@ import { formatTimeAgo } from '../../../lib/formatTimeAgo.ts'
 import { useActiveWorkspaceStore } from '../../access/stores/activeWorkspaceStore.ts'
 import { useSessionStore } from '../../auth/stores/sessionStore.ts'
 import { getWeek, toCalendarDate } from '../../../lib/calendarDate.ts'
+import { issueService } from '../../issue/services/issueService.ts'
 import { dashboardService } from '../services/dashboardService.ts'
 
 async function renderDashboard({ workspaceId = 'ws-platform', userId = 'user-demo' } = {}) {
@@ -65,23 +66,80 @@ describe('dashboard', () => {
     await waitFor(async () => expect((await listStatuses())[2]).toBe('On Hold 1 50%'))
   })
 
-  it('shows activity and milestones for the chosen date', async () => {
+  it('shows activity for the chosen date', async () => {
     await renderDashboard()
     await findCard('Weekly Activity')
-    // A Sunday, so the next milestones are on Monday.
     selectDate('2026-12-20')
 
-    const upcoming = await findCard('Upcoming')
-    await waitFor(() => expect(upcoming.getByText('21')).toBeVisible())
-    expect(upcoming.getAllByRole('listitem')).toHaveLength(3)
     const recent = await findCard('Recent Activity')
-    expect(textsOf(recent.getAllByRole('listitem'))[0]).toContain(
-      'WEB-2: Redesign the empty cart page',
+    await waitFor(() =>
+      expect(textsOf(recent.getAllByRole('listitem'))[0]).toContain(
+        'WEB-2: Redesign the empty cart page',
+      ),
     )
     const week = screen.getByRole('table', { name: 'Issue and commit activity by day' })
     const days = within(week).getAllByRole('rowheader')
     expect(days).toHaveLength(7)
     expect(days[0]).toHaveTextContent(/^Monday/)
+  })
+
+  it('lists open issues due in the two weeks from the chosen date', async () => {
+    const { user } = await renderDashboard()
+    const upcoming = await findCard('Upcoming')
+    const getTitles = () => textsOf(upcoming.queryAllByRole('link').slice(1))
+
+    // API-1, due that day, is done. BILL-1 is due later than two weeks.
+    selectDate('2026-12-16')
+    await waitFor(() => expect(getTitles()).toEqual(['Rate limit login attempts']))
+
+    selectDate('2026-12-31')
+    await waitFor(() =>
+      expect(getTitles()).toEqual([
+        'Health check reports healthy during a restart',
+        'Send a receipt after each payment',
+      ]),
+    )
+    // The last of the 14 days is January 14.
+    selectDate('2027-01-01')
+    await waitFor(() =>
+      expect(getTitles()).toEqual([
+        'Send a receipt after each payment',
+        'Redesign the empty cart page',
+      ]),
+    )
+    await user.click(upcoming.getByRole('link', { name: 'Redesign the empty cart page' }))
+    const drawer = within(await screen.findByRole('dialog', { name: 'Issue WEB-2' }))
+    await user.selectOptions(await drawer.findByLabelText('Status'), 'Done')
+    await waitFor(() => expect(getTitles()).toEqual(['Send a receipt after each payment']))
+  })
+
+  it('shows at most four issues, the most important of a day first', async () => {
+    const values = {
+      projectId: 'web-client',
+      description: '',
+      type: 'task' as const,
+      status: 'todo' as const,
+      assigneeId: null,
+      dueDate: '2027-03-10',
+      reporterId: 'user-demo',
+    }
+    for (const [title, priority] of [
+      ['Low', 'low'],
+      ['Urgent', 'urgent'],
+      ['Medium', 'medium'],
+      ['High', 'high'],
+      ['Low', 'low'],
+    ] as const) {
+      await issueService.createIssue({ ...values, title, priority })
+    }
+    const { upcoming } = await dashboardService.getDashboard({
+      workspaceId: 'ws-platform',
+      userId: 'user-demo',
+      selectedDate: '2027-03-01',
+      scope: 'all',
+    })
+    expect(upcoming).toHaveLength(1)
+    expect(upcoming[0].issues.map(({ title }) => title)).toEqual(['Urgent', 'High', 'Medium', 'Low'])
   })
 
   it('opens an issue from the activity and follows its changes', async () => {
@@ -115,7 +173,7 @@ describe('dashboard', () => {
     expect(await screen.findByText('This workspace has no projects yet.')).toBeVisible()
     expect(screen.getByText('Nothing happened in this week.')).toBeVisible()
     expect(screen.getByText('Changes to issues will appear here.')).toBeVisible()
-    expect(screen.getByText('Nothing is planned for the next two weeks.')).toBeVisible()
+    expect(screen.getByText('No open issues are due in these two weeks.')).toBeVisible()
     await user.click(screen.getAllByRole('button', { name: 'Create Project' })[0])
     expect(await screen.findByRole('dialog', { name: 'New project' })).toBeVisible()
   })

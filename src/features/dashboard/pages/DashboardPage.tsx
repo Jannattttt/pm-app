@@ -11,7 +11,7 @@ import { KpiSummaryGrid } from '../components/KpiSummaryGrid.tsx'
 import { ProjectProgressCard } from '../components/ProjectProgressCard.tsx'
 import { RecentActivityRail } from '../components/RecentActivityRail.tsx'
 import { RecentProjectsRow } from '../components/RecentProjectsRow.tsx'
-import { UpcomingMilestonesRail } from '../components/UpcomingMilestonesRail.tsx'
+import { UpcomingIssuesRail } from '../components/UpcomingIssuesRail.tsx'
 import { WeeklyActivityCard } from '../components/WeeklyActivityCard.tsx'
 import { useDashboardData } from '../services/useDashboardData.ts'
 import type { DashboardScope } from '../types/dashboard.types.ts'
@@ -57,7 +57,7 @@ export function DashboardPage() {
           rail={
             <>
               <RecentActivityRail activity={data.recentActivity} />
-              <UpcomingMilestonesRail upcoming={data.upcoming} />
+              <UpcomingIssuesRail upcoming={data.upcoming} />
             </>
           }
         />

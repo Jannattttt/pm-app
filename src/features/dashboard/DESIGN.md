@@ -12,7 +12,7 @@
   - `components/WeeklyActivityCard.tsx` — Recharts rounded bar chart showing daily issue/commit activity (`Mon–Sun`).
   - `components/RecentProjectsRow.tsx` — 4-column compact project card grid with status pills.
   - `components/RecentActivityRail.tsx` — Right-column chronological workspace activity feed.
-  - `components/UpcomingMilestonesRail.tsx` — Right-column date-split schedule/sprint milestones widget.
+  - `components/UpcomingIssuesRail.tsx` — Right-column list of open issues by due date.
   - `types/dashboard.types.ts` & `services/dashboardService.ts` — Typed interfaces and decoupled mock data.
 
 ## 2. Master Spatial Grid (`DashboardPage.tsx`)
@@ -20,7 +20,7 @@
 - **Desktop Scale:** From `lg`, the dashboard is 5% larger than other pages through `density-dashboard` in `src/styles/`. Fixed sizes follow with an `lg:` step: `text-[11px]` becomes 11.5px, `text-[10px]` 10.5px, `text-[9px]` 9.5px and the bar chart 210px.
 - **Asymmetric Two-Zone Layout:** `grid grid-cols-1 xl:grid-cols-12 gap-6 items-start`
   - **Left Primary Zone (`xl:col-span-8 space-y-6`):** Contains Header, 4-card KPI Strip, 2-column Analytics Row, and Recent Projects Row.
-  - **Right Secondary Rail (`xl:col-span-4 space-y-6`):** Stacked vertical rail containing **Recent Activity** on top and **Upcoming** schedule/milestones below.
+  - **Right Secondary Rail (`xl:col-span-4 space-y-6`):** Stacked vertical rail containing **Recent Activity** on top and **Upcoming** due dates below.
 
 ## 3. Left Primary Zone Specifications
 
@@ -80,15 +80,14 @@
     - Middle text block (`min-w-0 flex-1`): Bold event title (`text-xs font-semibold text-slate-900 truncate`) + muted target reference (`ENG-104: Refactor auth middleware`, `text-[11px] text-slate-500 truncate`).
     - Right timestamp: `text-[11px] text-slate-400 shrink-0 tabular-nums` (`2h ago`, `4h ago`).
 
-### B. Upcoming Schedule / Sprint Milestones (`UpcomingMilestonesRail.tsx`)
+### B. Upcoming Due Dates (`UpcomingIssuesRail.tsx`)
 - **Container:** `rounded-xl border border-slate-200 bg-white p-5 shadow-sm`
-- **Header:** Left Lucide `CalendarClock` icon (`w-4 h-4 text-slate-500`) + `Upcoming` (`text-sm font-semibold text-slate-900`); right `View all >` link.
-- **Split Date + Timeline Body (`grid grid-cols-12 gap-4 mt-4`):**
+- **Header:** Left Lucide `CalendarClock` icon (`w-4 h-4 text-slate-500`) + `Upcoming` (`text-sm font-semibold text-slate-900`); right `View all >` link to the calendar.
+- **Content:** The next 4 open issues due in the 14 days that start on the selected date, earliest day first and most important first within a day. Otherwise `No open issues are due in these two weeks.`
+- **One Row per Day (`mt-4 space-y-4`, each `grid grid-cols-12 gap-4`):**
   - **Left Date Anchor (`col-span-3 flex flex-col items-center justify-start pt-1 border-r border-slate-100 pr-2`):**
     - Large day number (`text-2xl font-bold text-slate-900 tabular-nums leading-none`, e.g., `30`) + uppercase month (`text-xs font-medium text-slate-400 uppercase mt-1`, e.g., `DEC`).
-  - **Right Event Stack (`col-span-9 space-y-3.5`):**
-    - 3 compact engineering events (e.g., *Sprint 14 Planning*, *API v2 Release Freeze*, *Architecture Sync*).
-    - Each item shows: 6px colored status dot (`bg-[#1D63ED]`, `bg-emerald-500`, `bg-amber-500`) + event title (`text-xs font-semibold text-slate-900`), time range (`text-[11px] text-slate-500 font-mono`), and compact location/context line with Lucide `Video` or `GitBranch` icon (`w-3 h-3 text-slate-400`).
+  - **Right Issue Stack (`col-span-9 space-y-3.5`):** A 6px dot in the project's colour, the title (`text-xs font-semibold text-slate-900`, up to two lines) as a link that opens the issue drawer, and the ID in `font-mono` with the project (`text-[11px] text-slate-500`).
 
 ## 5. States & Data Decoupling
 - **Loading State:** Render matching `animate-pulse bg-slate-100 rounded-xl` skeletons across the 4 KPI cards, 2 chart cards, 4 project mini-cards, and right-rail feeds.
