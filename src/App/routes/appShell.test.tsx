@@ -286,7 +286,7 @@ describe('create actions', () => {
 
     await user.click(getButton(/Switch workspace/))
     await user.click(getButton('Create Workspace'))
-    expect(screen.getByRole('dialog', { name: 'New workspace' })).toBeVisible()
+    expect(await screen.findByRole('dialog', { name: 'New workspace' })).toBeVisible()
 
     await user.click(getButton('Cancel'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

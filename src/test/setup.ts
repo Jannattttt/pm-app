@@ -1,11 +1,14 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
 // Vitest globals are disabled, so Testing Library cannot register cleanup itself.
 afterEach(() => {
   cleanup()
 })
+
+// The first visit to a page imports it, which can take longer than the default second.
+configure({ asyncUtilTimeout: 4000 })
 
 // jsdom does not implement modal dialogs. Focus trapping and Escape need a real browser.
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {

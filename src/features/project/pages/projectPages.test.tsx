@@ -55,7 +55,7 @@ describe('ProjectsPage', () => {
   it.each(['New project', 'Add project'])('%s creates a project and opens it', async (button) => {
     const { router, user } = await renderRoute('/projects')
     await clickButton(user, button)
-    await user.type(screen.getByLabelText('Project Name'), 'Data Pipeline')
+    await user.type(await screen.findByLabelText('Project Name'), 'Data Pipeline')
     await user.type(screen.getByLabelText('Key'), 'data')
     expect(screen.getByLabelText('Status')).toHaveDisplayValue('Planning')
     await user.click(screen.getByRole('radio', { name: 'purple' }))
@@ -81,7 +81,7 @@ describe('ProjectsPage', () => {
   it('validates the form and reports a taken name or key', async () => {
     const { user } = await renderRoute('/projects')
     await clickButton(user, 'New project')
-    await user.type(screen.getByLabelText('Key'), '1')
+    await user.type(await screen.findByLabelText('Key'), '1')
     await clickButton(user, 'Create project')
     expect(await screen.findByText('Project name is required')).toBeVisible()
     expect(screen.getByText(/Use 2 to 5 letters/)).toBeVisible()

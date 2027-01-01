@@ -14,13 +14,14 @@ import {
 } from '../services/authService.ts'
 import { useSessionStore } from '../stores/sessionStore.ts'
 
-function renderRoute(path: string) {
+async function renderRoute(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <AppProviders>
       <RouterProvider router={router} />
     </AppProviders>,
   )
+  await screen.findByRole('heading', { level: 1 })
   return { router, user: userEvent.setup() }
 }
 
@@ -35,7 +36,7 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('root route', () => {
   it('redirects signed-out users to login', async () => {
-    renderRoute('/')
+    await renderRoute('/')
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeVisible()
   })
 })
@@ -43,7 +44,7 @@ describe('root route', () => {
 describe('LoginPage', () => {
   it('shows validation errors without calling the service', async () => {
     const login = vi.spyOn(authService, 'login')
-    const { user } = renderRoute('/login')
+    const { user } = await renderRoute('/login')
 
     await clickButton(user, 'Sign in')
 
@@ -54,7 +55,7 @@ describe('LoginPage', () => {
   })
 
   it('signs in with valid credentials', async () => {
-    const { router, user } = renderRoute('/login')
+    const { router, user } = await renderRoute('/login')
 
     await user.type(screen.getByLabelText('Work Email'), MOCK_DEMO_ACCOUNT.user.email)
     await user.type(screen.getByLabelText('Password'), MOCK_DEMO_ACCOUNT.password)
@@ -65,7 +66,7 @@ describe('LoginPage', () => {
   })
 
   it('shows a dismissible banner and keeps the entered values on failure', async () => {
-    const { user } = renderRoute('/login')
+    const { user } = await renderRoute('/login')
 
     await user.type(screen.getByLabelText('Work Email'), MOCK_DEMO_ACCOUNT.user.email)
     await user.type(screen.getByLabelText('Password'), 'wrong-password')
@@ -80,7 +81,7 @@ describe('LoginPage', () => {
 
   it('disables every control while submitting', async () => {
     vi.spyOn(authService, 'login').mockReturnValue(new Promise(() => {}))
-    const { user } = renderRoute('/login')
+    const { user } = await renderRoute('/login')
 
     await user.type(screen.getByLabelText('Work Email'), 'a@b.co')
     await user.type(screen.getByLabelText('Password'), 'secret')
@@ -94,7 +95,7 @@ describe('LoginPage', () => {
 
   it('shows a banner when OAuth fails', async () => {
     vi.spyOn(authService, 'loginWithOAuth').mockRejectedValue(new AuthError('oauth_failed'))
-    const { user } = renderRoute('/login')
+    const { user } = await renderRoute('/login')
 
     await clickButton(user, 'Continue with Google')
 
@@ -102,7 +103,7 @@ describe('LoginPage', () => {
   })
 
   it('toggles password visibility', async () => {
-    const { user } = renderRoute('/login')
+    const { user } = await renderRoute('/login')
     const password = screen.getByLabelText('Password')
 
     await clickButton(user, 'Show password')
@@ -121,20 +122,20 @@ describe('SignupPage', () => {
     await clickButton(user, 'Create account')
   }
 
-  it('offers no form without an invitation', () => {
-    renderRoute('/signup')
+  it('offers no form without an invitation', async () => {
+    await renderRoute('/signup')
     expect(screen.getByRole('heading', { name: 'You need an invitation' })).toBeVisible()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('offers no form for an unknown invitation', async () => {
-    renderRoute('/signup?token=wrong')
+    await renderRoute('/signup?token=wrong')
     expect(await screen.findByText(/invalid or has expired/)).toBeVisible()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('shows what the invitation is for and fixes its email', async () => {
-    renderRoute(invitedPath)
+    await renderRoute(invitedPath)
     expect(await screen.findByRole('heading', { name: 'Join Platform Team' })).toBeVisible()
     expect(screen.getByText('Create your account to join as Member')).toBeVisible()
     expect(screen.getByLabelText('Work Email')).toHaveValue('jordan@company.com')
@@ -142,13 +143,13 @@ describe('SignupPage', () => {
   })
 
   it('rejects a short password', async () => {
-    const { user } = renderRoute(invitedPath)
+    const { user } = await renderRoute(invitedPath)
     await fillSignup(user, 'short')
     expect(await screen.findByText('Password must be at least 8 characters')).toBeVisible()
   })
 
   it('creates an account and signs in, once per invitation', async () => {
-    const { user } = renderRoute(invitedPath)
+    const { user } = await renderRoute(invitedPath)
     await fillSignup(user, 'long-enough')
     expect(await screen.findByRole('heading', { name: /^Good / })).toBeVisible()
     expect(useSessionStore.getState().session?.user.fullName).toBe('Jordan Blake')
@@ -161,7 +162,7 @@ describe('SignupPage', () => {
 
 describe('ForgotPasswordPage', () => {
   it('replaces the form with the same confirmation for an unknown email', async () => {
-    const { user } = renderRoute('/forgot-password')
+    const { user } = await renderRoute('/forgot-password')
 
     await user.type(screen.getByLabelText('Work Email'), 'nobody@company.com')
     await clickButton(user, 'Send reset link')
@@ -183,13 +184,13 @@ describe('ResetPasswordPage', () => {
   }
 
   it('requires matching passwords', async () => {
-    const { user } = renderRoute(`/reset-password?token=${MOCK_RESET_TOKEN}`)
+    const { user } = await renderRoute(`/reset-password?token=${MOCK_RESET_TOKEN}`)
     await fillReset(user, 'new-password', 'different')
     expect(await screen.findByText('Passwords do not match')).toBeVisible()
   })
 
   it('rejects a missing token', async () => {
-    const { user } = renderRoute('/reset-password')
+    const { user } = await renderRoute('/reset-password')
     await fillReset(user, 'new-password', 'new-password')
     expect(await screen.findByRole('alert')).toHaveTextContent('invalid or has expired')
   })
@@ -197,7 +198,7 @@ describe('ResetPasswordPage', () => {
   it('changes the password for the account that requested the reset', async () => {
     const { user: { email }, password: oldPassword } = MOCK_MANAGER_ACCOUNT
     await authService.requestPasswordReset({ email })
-    const { user } = renderRoute(`/reset-password?token=${MOCK_RESET_TOKEN}`)
+    const { user } = await renderRoute(`/reset-password?token=${MOCK_RESET_TOKEN}`)
 
     await fillReset(user, 'new-password', 'new-password')
 

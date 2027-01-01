@@ -99,7 +99,7 @@ describe('grouped lists', () => {
     expect(screen.getByRole('table', { name: 'Done issues' })).toHaveTextContent('WEB-2')
 
     await clickButton(user, 'Add an issue to In Review')
-    const dialog = within(screen.getByRole('dialog', { name: 'New issue' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'New issue' }))
     expect(dialog.getByLabelText('Status')).toHaveDisplayValue('In Review')
     expect(dialog.getByLabelText('Project')).toHaveValue('')
   })
@@ -129,7 +129,7 @@ describe('creating an issue', () => {
   it('starts with the open project and shows the new issue', async () => {
     const { router, user } = await renderRoute('/projects/web-client')
     await clickButton(user, 'New Issue')
-    const dialog = within(screen.getByRole('dialog', { name: 'New issue' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'New issue' }))
     expect(dialog.getByLabelText('Project')).toHaveDisplayValue('Web Client')
     await user.click(dialog.getByRole('button', { name: 'Create issue' }))
     expect(await dialog.findByText('Title is required')).toBeVisible()
@@ -157,7 +157,7 @@ describe('creating an issue', () => {
   it('clears the assignee when the project changes', async () => {
     const { user } = await renderRoute('/projects/web-client')
     await clickButton(user, 'New Issue')
-    const dialog = within(screen.getByRole('dialog', { name: 'New issue' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'New issue' }))
     await dialog.findByRole('option', { name: 'Taylor Kim' })
     await user.selectOptions(dialog.getByLabelText('Assignee'), 'Taylor Kim')
     await user.selectOptions(dialog.getByLabelText('Project'), 'API Gateway')
@@ -281,7 +281,7 @@ describe('issue drawer', () => {
       </AppProviders>,
     )
     const user = userEvent.setup()
-    await user.type(screen.getByLabelText('Work Email'), 'alex@company.com')
+    await user.type(await screen.findByLabelText('Work Email'), 'alex@company.com')
     await user.type(screen.getByLabelText('Password'), 'password123')
     await clickButton(user, 'Sign in')
     expect(await findDrawer('API-2')).toBeTruthy()
@@ -312,7 +312,7 @@ describe('due dates', () => {
   it('can be set when creating an issue', async () => {
     const { user } = await renderRoute('/projects/web-client')
     await clickButton(user, 'New Issue')
-    const dialog = within(screen.getByRole('dialog', { name: 'New issue' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'New issue' }))
     await user.type(dialog.getByLabelText('Title'), 'Show delivery dates')
     const input = dialog.getByLabelText('Due date (optional)')
     fireEvent.change(input, { target: { value: '0202-02-01' } })

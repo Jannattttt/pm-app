@@ -78,6 +78,8 @@
 - **Permissions:** The layout never checks roles itself. `AppShell` omits `onCreateProject`, `onCreateIssue` or `onCreateWorkspace`, and sets `canManageWorkspace` to false, when the user's role in the active workspace does not allow them. Hide the matching controls rather than disabling them. Only list workspaces the user belongs to.
 - **Restricted Pages:** Opening a page without permission shows a centered `Lock` icon (`w-8 h-8 text-slate-300`), `You don't have access to this page` and a link to the dashboard, inside the app shell.
 - **Loading Permissions:** Show the shell skeleton until permissions are known, so restricted controls never flash.
+- **Loading Pages:** Pages, the create dialogs and the issue drawer are downloaded separately (`src/App/routes/lazyModules.ts`) and preloaded once the browser is idle. Register new pages there and in `lazyPages.ts`. While a page downloads for the first time, show `PageLoading` in the main area with the shell in place.
+- **Failed Pages:** A page that cannot be downloaded or shown is replaced by `PageError`: a centered `CircleAlert` icon (`w-8 h-8 text-slate-300`), `We couldn't load this page` and a `Reload page` button. Inside the shell, navigation stays usable.
 - **Loading Projects:** Show skeletons in the Projects group until the list is known, or `Projects could not be loaded` after a failure. Never show the empty state in either case.
 - **Empty Projects State:** When a workspace has 0 projects, render a subtle muted prompt inside the Projects group (`No projects yet` + `#1D63ED` `+ Create your first project` link, if the user may create projects).
 - **Accessibility:**

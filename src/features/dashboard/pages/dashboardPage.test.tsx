@@ -117,7 +117,7 @@ describe('dashboard', () => {
     expect(screen.getByText('Changes to issues will appear here.')).toBeVisible()
     expect(screen.getByText('Nothing is planned for the next two weeks.')).toBeVisible()
     await user.click(screen.getAllByRole('button', { name: 'Create Project' })[0])
-    expect(screen.getByRole('dialog', { name: 'New project' })).toBeVisible()
+    expect(await screen.findByRole('dialog', { name: 'New project' })).toBeVisible()
   })
 
   it('does not offer creating projects without permission', async () => {

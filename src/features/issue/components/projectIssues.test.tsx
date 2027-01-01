@@ -73,7 +73,7 @@ describe('project list view', () => {
   it('adds an issue to a group', async () => {
     const { user } = await renderProject('/projects/web-client')
     await user.click(screen.getByRole('button', { name: 'Add an issue to To Do' }))
-    const dialog = within(screen.getByRole('dialog', { name: 'New issue' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'New issue' }))
     expect(dialog.getByLabelText('Status')).toHaveDisplayValue('To Do')
     expect(dialog.getByLabelText('Project')).toHaveDisplayValue('Web Client')
   })

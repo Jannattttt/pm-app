@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useMatches, useNavigate, useSearchParams } from 'react-router'
 import { AppLayout } from '../../components/layouts/AppLayout.tsx'
 import type { UserProfile } from '../../components/layouts/types.ts'
@@ -7,13 +7,15 @@ import { AccessProvider } from '../../features/access/components/AccessProvider.
 import { useAccess } from '../../features/access/hooks/useAccess.ts'
 import { useActiveWorkspaceStore } from '../../features/access/stores/activeWorkspaceStore.ts'
 import { useSessionStore } from '../../features/auth/stores/sessionStore.ts'
-import { CreateIssueDialog } from '../../features/issue/components/CreateIssueDialog.tsx'
-import { IssueDrawer } from '../../features/issue/components/IssueDrawer.tsx'
 import { useIssueLink } from '../../features/issue/hooks/useIssueLink.ts'
-import { CreateProjectDialog } from '../../features/project/components/CreateProjectDialog.tsx'
-import { CreateWorkspaceDialog } from '../../features/workspace/components/CreateWorkspaceDialog.tsx'
+import { appModules, preloadApp } from './lazyModules.ts'
 import type { AppRouteHandle } from './routeHandle.ts'
 import { useAppShellData } from './useAppShellData.ts'
+
+const IssueDrawer = lazy(appModules.issueDrawer)
+const CreateIssueDialog = lazy(appModules.createIssueDialog)
+const CreateProjectDialog = lazy(appModules.createProjectDialog)
+const CreateWorkspaceDialog = lazy(appModules.createWorkspaceDialog)
 
 /** Loads the signed-in user's access before showing any part of the app. */
 export function AppShell() {
@@ -22,6 +24,9 @@ export function AppShell() {
   const currentUser = useSessionStore((state) => state.session?.user)
   const setSession = useSessionStore((state) => state.setSession)
   const setActiveWorkspaceId = useActiveWorkspaceStore((state) => state.setActiveWorkspaceId)
+
+  // Starts while the user's access is loading, so the two downloads overlap.
+  useEffect(preloadApp, [])
 
   if (!currentUser) return null
 
@@ -91,27 +96,29 @@ function AppShellContent({ currentUser, onSignOut }: AppShellContentProps) {
         onSearch={(query) => navigate(`/search?${new URLSearchParams({ q: query })}`)}
         onSignOut={onSignOut}
       />
-      {openIssueKey && (
-        <IssueDrawer
-          workspace={shellData.activeWorkspace}
-          issueKey={openIssueKey}
-          onClose={() => void closeIssue()}
-        />
-      )}
-      {itemToCreate === 'project' && (
-        <CreateProjectDialog
-          workspaceId={shellData.activeWorkspace.id}
-          onClose={closeCreateDialog}
-        />
-      )}
-      {itemToCreate === 'issue' && (
-        <CreateIssueDialog
-          workspaceId={shellData.activeWorkspace.id}
-          defaultProjectId={project?.id}
-          onClose={closeCreateDialog}
-        />
-      )}
-      {itemToCreate === 'workspace' && <CreateWorkspaceDialog onClose={closeCreateDialog} />}
+      <Suspense fallback={null}>
+        {openIssueKey && (
+          <IssueDrawer
+            workspace={shellData.activeWorkspace}
+            issueKey={openIssueKey}
+            onClose={() => void closeIssue()}
+          />
+        )}
+        {itemToCreate === 'project' && (
+          <CreateProjectDialog
+            workspaceId={shellData.activeWorkspace.id}
+            onClose={closeCreateDialog}
+          />
+        )}
+        {itemToCreate === 'issue' && (
+          <CreateIssueDialog
+            workspaceId={shellData.activeWorkspace.id}
+            defaultProjectId={project?.id}
+            onClose={closeCreateDialog}
+          />
+        )}
+        {itemToCreate === 'workspace' && <CreateWorkspaceDialog onClose={closeCreateDialog} />}
+      </Suspense>
     </>
   )
 }

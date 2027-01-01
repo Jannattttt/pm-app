@@ -28,7 +28,7 @@ async function openDialog(path = '/dashboard') {
   const user = userEvent.setup()
   await user.click(await screen.findByRole('button', { name: /Switch workspace/ }))
   await user.click(screen.getByRole('button', { name: 'Create Workspace' }))
-  const dialog = within(screen.getByRole('dialog', { name: 'New workspace' }))
+  const dialog = within(await screen.findByRole('dialog', { name: 'New workspace' }))
   return {
     router,
     user,
